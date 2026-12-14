@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misteryverse — Episode 3: The Forged Letter</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#2b6cb0;color:#1a202c}
+header{position:sticky;top:0;background:#1a365d;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5}
+header h1{font-size:1.1rem;margin:0}
+#settingsBtn{background:#fff;border:0;border-radius:999px;width:44px;height:44px;font-size:22px;cursor:pointer;flex:0 0 auto}
+main{max-width:860px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:18px;padding:18px;margin:0 0 16px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.team{display:flex;flex-wrap:wrap;gap:10px}
+.buddy{flex:1 1 140px;background:#ebf4ff;border-radius:14px;padding:12px;text-align:center}
+.figure{width:54px;height:64px;margin:0 auto 8px;background:linear-gradient(145deg,#fff,#dbe7f3);border-radius:50% 50% 42% 42%/58% 58% 36% 36%;box-shadow:inset -8px -8px 14px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.15);position:relative}
+.figure:after{content:"";position:absolute;left:14px;right:14px;top:34px;height:10px;border-bottom:3px solid #cbd5e0;border-radius:50%}
+.buddy b{display:block}.buddy span{font-size:.85rem;color:#4a5568}
+.cork{background:#b7791f;background-image:radial-gradient(rgba(0,0,0,.15) 1px,transparent 1px);background-size:14px 14px;color:#fff}
+.cork li{background:#fff;color:#1a202c;border-radius:8px;padding:9px 12px;margin:8px 0;list-style:none}
+.cork ol{padding:0}
+table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left}
+select{width:100%;padding:9px;border-radius:8px;border:1px solid #a0aec0;background:#fff}
+select.dup{border-color:#c53030;background:#fff5f5}
+button.act{background:#c53030;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer;margin:6px 6px 6px 0}
+button.ghost{background:#edf2f7;color:#1a202c}
+#msg{font-weight:700;min-height:1.4em}.diff{display:inline-block;background:#ebf8ff;color:#2a4365;border-radius:999px;padding:4px 12px;font-weight:700;font-size:.85rem}
+dialog{border:0;border-radius:18px;padding:22px;max-width:min(92vw,440px);width:100%}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog label{display:block;margin:12px 0}
+dialog input[type=text]{width:100%;padding:10px;border-radius:8px;border:1px solid #a0aec0}
+fieldset{border:1px solid #e2e8f0;border-radius:12px;margin:12px 0}
+.finale{display:none;background:#1a365d;color:#fff;text-align:center}
+.finale.show{display:block}
+.small{font-size:.9rem;color:#4a5568}.cork .small{color:#fff}
+@media(max-width:640px){th:nth-child(1){display:none}td:nth-child(1){font-weight:700}table,thead,tbody,tr,td{display:block}thead{display:none}tr{border:1px solid #e2e8f0;border-radius:12px;margin:10px 0;padding:8px}td{border:0}}
+</style>
+</head>
+<body>
+<header><h1 id="title"></h1><button id="settingsBtn" aria-label="Settings">⚙️</button></header>
+<main>
+<p id="greet" style="color:#fff;font-weight:700"></p><p><span class="diff" id="diff"></span></p>
+<section class="card"><h2 id="teamH"></h2><div class="team" id="team"></div><p class="small" id="styleNote"></p></section>
+<section class="card" id="storyCard"><h2 id="storyH"></h2><p id="story"></p><button class="act ghost" id="skipBtn"></button></section>
+<section class="card"><h2 id="warmH"></h2><p id="warm1Q"></p><div id="warm1"></div><p id="warm2Q"></p><div id="warm2"></div><p id="warmMsg"></p></section>
+<section class="card cork" id="puzzle"><h2 id="cluesH"></h2><ol id="clues"></ol><p class="small" id="rule"></p></section>
+<section class="card"><h2 id="gridH"></h2><p id="gridHelp"></p>
+<table><thead><tr><th id="thS"></th><th id="thI"></th><th id="thR"></th><th id="thT"></th></tr></thead><tbody id="grid"></tbody></table>
+<p id="msg" role="status"></p>
+<button class="act" id="checkBtn"></button><button class="act ghost" id="hintBtn"></button><button class="act ghost" id="resetBtn"></button><button class="act ghost" id="revealBtn"></button>
+<p id="hint" class="small"></p></section>
+<section class="card finale" id="finale"><h2 id="finaleH"></h2><p id="finaleText"></p><div id="solution"></div></section>
+</main>
+
+<dialog id="prefs">
+<form method="dialog" id="prefsForm">
+<h2 id="prefsH"></h2>
+<fieldset><legend id="langLegend"></legend>
+<label><input type="radio" name="lang" value="en"> English</label>
+<label><input type="radio" name="lang" value="it"> Italiano</label>
+<label><input type="radio" name="lang" value="ro"> Română</label>
+</fieldset>
+<label><span id="nameLabel"></span><input type="text" id="nameInput" autocomplete="name" maxlength="40"></label>
+<fieldset><legend id="formLegend"></legend>
+<label><input type="radio" name="form" value="long"> <span id="longLabel"></span></label>
+<label><input type="radio" name="form" value="short"> <span id="shortLabel"></span></label>
+</fieldset>
+<label><input type="checkbox" id="hintsInput"> <span id="hintsLabel"></span></label>
+<label><input type="checkbox" id="soundInput"> <span id="soundLabel"></span></label>
+<button class="act" id="savePrefs" value="save"></button>
+<button class="act ghost" id="closePrefs" value="cancel" formnovalidate></button>
+</form>
+</dialog>
+
+<script>
+const SUSPECTS=["Ivan", "Mara", "Oscar", "Petra"],SOLUTION={"Ivan": ["forged", "study", "19:00"], "Mara": ["map", "archive", "20:00"], "Oscar": ["love", "reading", "21:00"], "Petra": ["diary", "stacks", "22:00"]},ITEMS=["forged", "map", "love", "diary"],ROOMS=["study", "archive", "reading", "stacks"],TIMES=["19:00", "20:00", "21:00", "22:00"],WARM=[["room", "stacks"], ["suspect", "Mara"]];
+const T={"en": {"teamH": "Meet the five buddies", "styleNote": "Shiny white-plastic figures, natural clothes, identity by props. Sofia and Leo are twins — they finish each other's lines.", "buddies": [["Milo", "slim, witty · red scarf"], ["Sofia", "brainiac twin · glasses, notebook"], ["Leo", "chubby twin · magnifying glass"], ["Nina", "cheerleader energy · headphones"], ["The fifth buddy", "rounded muscleman · silent strength"]], "skip": "Skip to the puzzle", "warmH": "Warm-ups", "warmRight": "Correct! The twins high-five.", "warmWrong": "Not quite — check the clues below.", "cluesH": "📌 The cork board — 7 clues", "rule": "One suspect, one item, one place, one time each. Every clue is needed. Medium · 4×4.", "gridH": "The canonical puzzle", "gridHelp": "Assign an item, a place and a time to each suspect. Duplicates are flagged in red.", "thS": "Suspect", "thT": "Time", "choose": "— choose —", "check": "Check my grid", "hint": "Hint", "reset": "Reset", "reveal": "Reveal solution", "incomplete": "Fill every cell first — the team does not guess.", "dup": "A duplicate is flagged in red. Each value is used once.", "hintsOff": "Hints are off in your preferences. You can turn them on with the ⚙️ settings icon.", "revealConfirm": "Reveal the full solution into the grid? The finale follows when you check it.", "revealed": "Solution filled in — press “Check my grid” for the finale.", "finaleH": "🎉 Villain busted!", "diff": "Medium · 4×4", "prefsH": "Preferences", "langLegend": "Favourite language", "nameLabel": "Your name", "formLegend": "Story form", "longLabel": "Long form (story first)", "shortLabel": "Short form (skip to the puzzle)", "hintsLabel": "Show hints", "soundLabel": "Sound effects", "save": "Save preferences", "close": "Close", "title": "Misteryverse — Episode 3: The Forged Letter", "storyH": "📞 A phone call", "thI": "Document", "thR": "Room", "story": "The phone rings: the librarian says a forged will has turned up — and a secret passage has been found behind the Stacks. Four suspects, four documents, four rooms, four times. Sofia: “One clue orders two times—” Leo: “—an hour apart. My favourite kind of trap.”", "warm1Q": "1. Which room was visited at 22:00?", "warm2Q": "2. Who was in the Archive at 20:00?", "clues": ["Mara was in the Archive.", "The person in the Study took the Forged Will.", "The Secret Map was taken an hour before the visit to the Reading Room.", "Oscar was there at 21:00.", "Petra's document was the Old Diary.", "The person at 19:00 was in the Study.", "The Love Letter was taken at 21:00."], "items": {"forged": "Forged Will", "map": "Secret Map", "love": "Love Letter", "diary": "Old Diary"}, "rooms": {"study": "Study", "archive": "Archive", "reading": "Reading Room", "stacks": "Stacks"}, "hints": ["Start with the Study: it is linked to both a document and a time.", "21:00 is linked to both a person and a document.", "The ordering clue puts the Secret Map an hour before the Reading Room visit.", "Try the Reading Room at each possible time — only one leaves room for everything else."], "finale": "Ivan was in the Study at 19:00 with the Forged Will. The secret passage explains how he slipped out; the Old Diary in the Stacks was the red herring. Case closed — the twins close the book together."}, "it": {"teamH": "Ecco i cinque amici", "styleNote": "Figure lucide in plastica bianca, abiti naturali, identità dagli oggetti. Sofia e Leo sono gemelli — finiscono le frasi l'uno dell'altra.", "buddies": [["Milo", "snello, spiritoso · sciarpa rossa"], ["Sofia", "gemella cervellona · occhiali, taccuino"], ["Leo", "gemello paffuto · lente d'ingrandimento"], ["Nina", "energia da cheerleader · cuffie"], ["Il quinto amico", "muscoloso arrotondato · forza silenziosa"]], "skip": "Salta al puzzle", "warmH": "Riscaldamento", "warmRight": "Corretto! I gemelli si danno il cinque.", "warmWrong": "Non proprio — controlla gli indizi qui sotto.", "cluesH": "📌 La bacheca — 7 indizi", "rule": "Un sospetto, un oggetto, un luogo e un orario ciascuno. Ogni indizio è necessario. Medio · 4×4.", "gridH": "Il puzzle canonico", "gridHelp": "Assegna un oggetto, un luogo e un orario a ogni sospetto. I duplicati sono segnalati in rosso.", "thS": "Sospetto", "thT": "Orario", "choose": "— scegli —", "check": "Controlla la mia griglia", "hint": "Suggerimento", "reset": "Ricomincia", "reveal": "Rivela la soluzione", "incomplete": "Completa prima tutte le caselle — la squadra non tira a indovinare.", "dup": "Un duplicato è segnalato in rosso. Ogni valore si usa una volta.", "hintsOff": "I suggerimenti sono disattivati nelle tue preferenze. Puoi attivarli con l'icona ⚙️ delle impostazioni.", "revealConfirm": "Inserire la soluzione completa nella griglia? Il finale arriva quando la controlli.", "revealed": "Soluzione inserita — premi «Controlla la mia griglia» per il finale.", "finaleH": "🎉 Colpevole smascherato!", "diff": "Medio · 4×4", "prefsH": "Preferenze", "langLegend": "Lingua preferita", "nameLabel": "Il tuo nome", "formLegend": "Forma della storia", "longLabel": "Forma lunga (prima la storia)", "shortLabel": "Forma breve (salta al puzzle)", "hintsLabel": "Mostra suggerimenti", "soundLabel": "Effetti sonori", "save": "Salva preferenze", "close": "Chiudi", "title": "Misteryverse — Episodio 3: La lettera falsificata", "storyH": "📞 Una telefonata", "thI": "Documento", "thR": "Stanza", "story": "Squillo di telefono: la bibliotecaria dice che è spuntato un testamento falsificato — e dietro gli Scaffali è stato trovato un passaggio segreto. Quattro sospetti, quattro documenti, quattro stanze, quattro orari. Sofia: «Un indizio ordina due orari—» Leo: «—a un'ora di distanza. La mia trappola preferita.»", "warm1Q": "1. Quale stanza è stata visitata alle 22:00?", "warm2Q": "2. Chi era nell'Archivio alle 20:00?", "clues": ["Mara era nell'Archivio.", "La persona nello Studio ha preso il Testamento falsificato.", "La Mappa segreta è stata presa un'ora prima della visita alla Sala di lettura.", "Oscar era lì alle 21:00.", "Il documento di Petra era il Vecchio diario.", "La persona delle 19:00 era nello Studio.", "La Lettera d'amore è stata presa alle 21:00."], "items": {"forged": "Testamento falsificato", "map": "Mappa segreta", "love": "Lettera d'amore", "diary": "Vecchio diario"}, "rooms": {"study": "Studio", "archive": "Archivio", "reading": "Sala di lettura", "stacks": "Scaffali"}, "hints": ["Comincia dallo Studio: è collegato sia a un documento sia a un orario.", "Le 21:00 sono collegate sia a una persona sia a un documento.", "L'indizio d'ordine mette la Mappa segreta un'ora prima della visita alla Sala di lettura.", "Prova la Sala di lettura a ogni orario possibile — solo uno lascia spazio a tutto il resto."], "finale": "Ivan era nello Studio alle 19:00 con il Testamento falsificato. Il passaggio segreto spiega come è sgattaiolato fuori; il Vecchio diario tra gli Scaffali era la falsa pista. Caso chiuso — i gemelli chiudono il libro insieme."}, "ro": {"teamH": "Cei cinci prieteni", "styleNote": "Figurine lucioase din plastic alb, haine naturale, identitate prin obiecte. Sofia și Leo sunt gemeni — își termină propozițiile unul altuia.", "buddies": [["Milo", "suplu, spiritual · eșarfă roșie"], ["Sofia", "geamăna tocilară · ochelari, caiet"], ["Leo", "geamănul dolofan · lupă"], ["Nina", "energie de majoretă · căști"], ["Al cincilea prieten", "musculos rotunjit · forță tăcută"]], "skip": "Sari la puzzle", "warmH": "Încălzire", "warmRight": "Corect! Gemenii bat palma.", "warmWrong": "Nu chiar — verifică indiciile de mai jos.", "cluesH": "📌 Panoul de plută — 7 indicii", "rule": "Un suspect, un obiect, un loc și o oră fiecare. Fiecare indiciu este necesar. Mediu · 4×4.", "gridH": "Puzzle-ul canonic", "gridHelp": "Atribuie un obiect, un loc și o oră fiecărui suspect. Duplicatele sunt marcate cu roșu.", "thS": "Suspect", "thT": "Oră", "choose": "— alege —", "check": "Verifică grila mea", "hint": "Indiciu", "reset": "Resetează", "reveal": "Dezvăluie soluția", "incomplete": "Completează mai întâi toate casetele — echipa nu ghicește.", "dup": "Un duplicat este marcat cu roșu. Fiecare valoare se folosește o dată.", "hintsOff": "Indiciile sunt oprite în preferințele tale. Le poți porni cu pictograma ⚙️ de setări.", "revealConfirm": "Completez grila cu soluția întreagă? Finalul vine când o verifici.", "revealed": "Soluția a fost completată — apasă „Verifică grila mea” pentru final.", "finaleH": "🎉 Răufăcător demascat!", "diff": "Mediu · 4×4", "prefsH": "Preferințe", "langLegend": "Limba preferată", "nameLabel": "Numele tău", "formLegend": "Forma poveștii", "longLabel": "Formă lungă (povestea mai întâi)", "shortLabel": "Formă scurtă (sari la puzzle)", "hintsLabel": "Arată indicii", "soundLabel": "Efecte sonore", "save": "Salvează preferințele", "close": "Închide", "title": "Misteryverse — Episodul 3: Scrisoarea falsificată", "storyH": "📞 Un telefon", "thI": "Document", "thR": "Cameră", "story": "Sună telefonul: bibliotecara spune că a apărut un testament falsificat — și în spatele Rafturilor a fost găsit un pasaj secret. Patru suspecți, patru documente, patru camere, patru ore. Sofia: „Un indiciu ordonă două ore—” Leo: „—la o oră distanță. Capcana mea preferată.”", "warm1Q": "1. Ce cameră a fost vizitată la 22:00?", "warm2Q": "2. Cine era în Arhivă la 20:00?", "clues": ["Mara era în Arhivă.", "Persoana din Birou a luat Testamentul falsificat.", "Harta secretă a fost luată cu o oră înainte de vizita în Sala de lectură.", "Oscar era acolo la 21:00.", "Documentul Petrei era Jurnalul vechi.", "Persoana de la 19:00 era în Birou.", "Scrisoarea de dragoste a fost luată la 21:00."], "items": {"forged": "Testament falsificat", "map": "Hartă secretă", "love": "Scrisoare de dragoste", "diary": "Jurnal vechi"}, "rooms": {"study": "Birou", "archive": "Arhivă", "reading": "Sala de lectură", "stacks": "Rafturi"}, "hints": ["Începe cu Biroul: este legat și de un document, și de o oră.", "Ora 21:00 este legată și de o persoană, și de un document.", "Indiciul de ordine pune Harta secretă cu o oră înainte de vizita în Sala de lectură.", "Încearcă Sala de lectură la fiecare oră posibilă — doar una lasă loc pentru toate celelalte."], "finale": "Ivan era în Birou la 19:00 cu Testamentul falsificat. Pasajul secret explică cum a ieșit pe furiș; Jurnalul vechi de la Rafturi a fost pista falsă. Caz închis — gemenii închid cartea împreună."}};
+T.en.greet=n=>n?`Welcome, ${n}! The team is waiting for your approval.`:"Welcome! The team is waiting for your approval.";
+T.it.greet=n=>n?`Benvenuto, ${n}! La squadra aspetta la tua approvazione.`:"Benvenuto! La squadra aspetta la tua approvazione.";
+T.ro.greet=n=>n?`Bine ai venit, ${n}! Echipa așteaptă aprobarea ta.`:"Bine ai venit! Echipa așteaptă aprobarea ta.";
+T.en.count=(a,b)=>`${a} of ${b} cells are right. Keep going!`;
+T.it.count=(a,b)=>`${a} caselle su ${b} sono giuste. Continua così!`;
+T.ro.count=(a,b)=>`${a} din ${b} casete sunt corecte. Continuă!`;
+let prefs=JSON.parse(localStorage.getItem("misteryverse-prefs")||"null");
+let firstVisit=!prefs;
+if(!prefs)prefs={lang:(navigator.language||"en").slice(0,2),name:"",form:"long",hints:true,sound:false};
+if(!T[prefs.lang])prefs.lang="en";
+let hintIdx=0,solved=false;
+const $=id=>document.getElementById(id);
+function beep(){if(!prefs.sound)return;try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.frequency.value=660;o.connect(c.destination);o.start();o.stop(c.currentTime+.15)}catch(e){}}
+function options(vals,labels,cur){return `<option value="">${T[prefs.lang].choose}</option>`+vals.map(v=>`<option value="${v}"${v===cur?" selected":""}>${labels?labels[v]:v}</option>`).join("")}
+function currentGrid(){const g={};document.querySelectorAll("select[data-s]").forEach(s=>{g[s.dataset.s]=g[s.dataset.s]||[];g[s.dataset.s][+s.dataset.i]=s.value});return g}
+function warmButtons(w,t){const vals=w[0]==="suspect"?SUSPECTS:ROOMS;return vals.map(v=>`<button class="act ghost warm" data-a="${v===w[1]}">${w[0]==="suspect"?v:t.rooms[v]}</button>`).join("")}
+function render(keep){
+ const t=T[prefs.lang],old=keep?currentGrid():{};
+ document.documentElement.lang=prefs.lang;document.title=t.title;$("title").textContent=t.title;$("greet").textContent=t.greet(prefs.name);$("diff").textContent=t.diff;
+ $("teamH").textContent=t.teamH;$("styleNote").textContent=t.styleNote;
+ $("team").innerHTML=t.buddies.map(b=>`<div class="buddy"><div class="figure"></div><b>${b[0]}</b><span>${b[1]}</span></div>`).join("");
+ $("storyH").textContent=t.storyH;$("story").textContent=t.story;$("skipBtn").textContent=t.skip;
+ $("storyCard").style.display=prefs.form==="short"?"none":"";
+ $("warmH").textContent=t.warmH;$("warm1Q").textContent=t.warm1Q;$("warm2Q").textContent=t.warm2Q;
+ $("warm1").innerHTML=warmButtons(WARM[0],t);$("warm2").innerHTML=warmButtons(WARM[1],t);
+ document.querySelectorAll(".warm").forEach(b=>b.onclick=()=>{$("warmMsg").textContent=b.dataset.a==="true"?t.warmRight:t.warmWrong;if(b.dataset.a==="true")beep()});
+ $("cluesH").textContent=t.cluesH;$("rule").textContent=t.rule;$("clues").innerHTML=t.clues.map(c=>`<li>${c}</li>`).join("");
+ $("gridH").textContent=t.gridH;$("gridHelp").textContent=t.gridHelp;$("thS").textContent=t.thS;$("thI").textContent=t.thI;$("thR").textContent=t.thR;$("thT").textContent=t.thT;
+ $("grid").innerHTML=SUSPECTS.map(s=>{const o=old[s]||["","",""];return `<tr><td>${s}</td><td><select data-s="${s}" data-i="0">${options(ITEMS,t.items,o[0])}</select></td><td><select data-s="${s}" data-i="1">${options(ROOMS,t.rooms,o[1])}</select></td><td><select data-s="${s}" data-i="2">${options(TIMES,null,o[2])}</select></td></tr>`}).join("");
+ document.querySelectorAll("select[data-s]").forEach(s=>s.onchange=flagDups);flagDups();
+ $("checkBtn").textContent=t.check;$("hintBtn").textContent=t.hint;$("resetBtn").textContent=t.reset;$("revealBtn").textContent=t.reveal;
+ $("finaleH").textContent=t.finaleH;$("finaleText").textContent=t.finale;
+ $("solution").innerHTML="<table>"+SUSPECTS.map(s=>`<tr><td>${s}</td><td>${t.items[SOLUTION[s][0]]}</td><td>${t.rooms[SOLUTION[s][1]]}</td><td>${SOLUTION[s][2]}</td></tr>`).join("")+"</table>";
+ $("prefsH").textContent=t.prefsH;$("langLegend").textContent=t.langLegend;$("nameLabel").textContent=t.nameLabel;$("formLegend").textContent=t.formLegend;
+ $("longLabel").textContent=t.longLabel;$("shortLabel").textContent=t.shortLabel;$("hintsLabel").textContent=t.hintsLabel;$("soundLabel").textContent=t.soundLabel;
+ $("savePrefs").textContent=t.save;$("closePrefs").textContent=t.close;
+ document.querySelectorAll('input[name=lang]').forEach(r=>r.checked=r.value===prefs.lang);
+ document.querySelectorAll('input[name=form]').forEach(r=>r.checked=r.value===prefs.form);
+ $("nameInput").value=prefs.name;$("hintsInput").checked=prefs.hints;$("soundInput").checked=prefs.sound;
+}
+function flagDups(){let dup=false;for(let i=0;i<3;i++){const seen={};document.querySelectorAll(`select[data-i="${i}"]`).forEach(s=>{s.classList.remove("dup");if(s.value){if(seen[s.value]){s.classList.add("dup");seen[s.value].classList.add("dup");dup=true}else seen[s.value]=s}})}return dup}
+$("skipBtn").onclick=()=>$("puzzle").scrollIntoView({behavior:"smooth"});
+$("checkBtn").onclick=()=>{const t=T[prefs.lang],g=currentGrid();const vals=SUSPECTS.flatMap(s=>g[s]);
+ if(vals.some(v=>!v)){$("msg").textContent=t.incomplete;return}
+ if(flagDups()){$("msg").textContent=t.dup;return}
+ let right=0;SUSPECTS.forEach(s=>SOLUTION[s].forEach((v,i)=>{if(g[s][i]===v)right++}));
+ if(right===12){solved=true;$("finale").classList.add("show");$("msg").textContent=t.count(12,12);beep();$("finale").scrollIntoView({behavior:"smooth"})}
+ else{$("msg").textContent=t.count(right,12);$("finale").classList.remove("show")}};
+$("hintBtn").onclick=()=>{const t=T[prefs.lang];$("hint").textContent=prefs.hints?t.hints[Math.min(hintIdx++,t.hints.length-1)]:t.hintsOff};
+$("resetBtn").onclick=()=>{hintIdx=0;solved=false;$("msg").textContent="";$("hint").textContent="";$("warmMsg").textContent="";$("finale").classList.remove("show");render(false)};
+$("revealBtn").onclick=()=>{if(confirm(T[prefs.lang].revealConfirm)){document.querySelectorAll("select[data-s]").forEach(s=>{s.value=SOLUTION[s.dataset.s][+s.dataset.i]});flagDups();$("finale").classList.remove("show");$("msg").textContent=T[prefs.lang].revealed}};
+$("settingsBtn").onclick=()=>{render(true);$("prefs").showModal()};
+$("nameInput").addEventListener("input",e=>{prefs.name=e.target.value.trim();$("greet").textContent=T[prefs.lang].greet(prefs.name)});
+$("prefsForm").addEventListener("submit",e=>{if(e.submitter&&e.submitter.value==="save"){
+ prefs.lang=document.querySelector('input[name=lang]:checked').value;
+ prefs.name=$("nameInput").value.trim();
+ prefs.form=document.querySelector('input[name=form]:checked').value;
+ prefs.hints=$("hintsInput").checked;prefs.sound=$("soundInput").checked;
+ localStorage.setItem("misteryverse-prefs",JSON.stringify(prefs));render(true);beep()}});
+document.querySelectorAll('input[name=lang]').forEach(r=>r.onchange=()=>{prefs.lang=r.value;const wasOpen=$("prefs").open;render(true);if(wasOpen&&!$("prefs").open)$("prefs").showModal()});
+render(false);
+if(firstVisit)$("prefs").showModal();
+</script>
+</body>
+</html>
