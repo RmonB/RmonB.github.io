@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misteryverse — Episode 1: Museum Break-In</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#2b6cb0;color:#1a202c}
+header{position:sticky;top:0;background:#1a365d;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5}
+header h1{font-size:1.1rem;margin:0}
+#settingsBtn{background:#fff;border:0;border-radius:999px;width:44px;height:44px;font-size:22px;cursor:pointer;flex:0 0 auto}
+main{max-width:860px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:18px;padding:18px;margin:0 0 16px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.team{display:flex;flex-wrap:wrap;gap:10px}
+.buddy{flex:1 1 140px;background:#ebf4ff;border-radius:14px;padding:12px;text-align:center}
+.figure{width:54px;height:64px;margin:0 auto 8px;background:linear-gradient(145deg,#fff,#dbe7f3);border-radius:50% 50% 42% 42%/58% 58% 36% 36%;box-shadow:inset -8px -8px 14px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.15);position:relative}
+.figure:after{content:"";position:absolute;left:14px;right:14px;top:34px;height:10px;border-bottom:3px solid #cbd5e0;border-radius:50%}
+.buddy b{display:block}.buddy span{font-size:.85rem;color:#4a5568}
+.cork{background:#b7791f;background-image:radial-gradient(rgba(0,0,0,.15) 1px,transparent 1px);background-size:14px 14px;color:#fff}
+.cork li{background:#fff;color:#1a202c;border-radius:8px;padding:9px 12px;margin:8px 0;list-style:none}
+.cork ol{padding:0}
+table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left}
+select{width:100%;padding:9px;border-radius:8px;border:1px solid #a0aec0;background:#fff}
+select.dup{border-color:#c53030;background:#fff5f5}
+button.act{background:#c53030;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer;margin:6px 6px 6px 0}
+button.ghost{background:#edf2f7;color:#1a202c}
+#msg{font-weight:700;min-height:1.4em}
+dialog{border:0;border-radius:18px;padding:22px;max-width:min(92vw,440px);width:100%}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog label{display:block;margin:12px 0}
+dialog input[type=text]{width:100%;padding:10px;border-radius:8px;border:1px solid #a0aec0}
+fieldset{border:1px solid #e2e8f0;border-radius:12px;margin:12px 0}
+.finale{display:none;background:#1a365d;color:#fff;text-align:center}
+.finale.show{display:block}
+.small{font-size:.9rem;color:#4a5568}.cork .small{color:#fff}
+@media(max-width:640px){th:nth-child(1){display:none}td:nth-child(1){font-weight:700}table,thead,tbody,tr,td{display:block}thead{display:none}tr{border:1px solid #e2e8f0;border-radius:12px;margin:10px 0;padding:8px}td{border:0}}
+</style>
+</head>
+<body>
+<header><h1 id="title"></h1><button id="settingsBtn" aria-label="Settings">⚙️</button></header>
+<main>
+<p id="greet" style="color:#fff;font-weight:700"></p>
+<section class="card"><h2 id="teamH"></h2><div class="team" id="team"></div><p class="small" id="styleNote"></p></section>
+<section class="card" id="storyCard"><h2 id="storyH"></h2><p id="story"></p><button class="act ghost" id="skipBtn"></button></section>
+<section class="card"><h2 id="warmH"></h2><p id="warm1Q"></p><div id="warm1"></div><p id="warm2Q"></p><div id="warm2"></div><p id="warmMsg"></p></section>
+<section class="card cork" id="puzzle"><h2 id="cluesH"></h2><ol id="clues"></ol><p class="small" id="rule"></p></section>
+<section class="card"><h2 id="gridH"></h2><p id="gridHelp"></p>
+<table><thead><tr><th id="thS"></th><th id="thI"></th><th id="thR"></th><th id="thT"></th></tr></thead><tbody id="grid"></tbody></table>
+<p id="msg" role="status"></p>
+<button class="act" id="checkBtn"></button><button class="act ghost" id="hintBtn"></button><button class="act ghost" id="resetBtn"></button><button class="act ghost" id="revealBtn"></button>
+<p id="hint" class="small"></p></section>
+<section class="card finale" id="finale"><h2 id="finaleH"></h2><p id="finaleText"></p><div id="solution"></div></section>
+</main>
+
+<dialog id="prefs">
+<form method="dialog" id="prefsForm">
+<h2 id="prefsH"></h2>
+<fieldset><legend id="langLegend"></legend>
+<label><input type="radio" name="lang" value="en"> English</label>
+<label><input type="radio" name="lang" value="it"> Italiano</label>
+<label><input type="radio" name="lang" value="ro"> Română</label>
+</fieldset>
+<label><span id="nameLabel"></span><input type="text" id="nameInput" autocomplete="name" maxlength="40"></label>
+<fieldset><legend id="formLegend"></legend>
+<label><input type="radio" name="form" value="long"> <span id="longLabel"></span></label>
+<label><input type="radio" name="form" value="short"> <span id="shortLabel"></span></label>
+</fieldset>
+<label><input type="checkbox" id="hintsInput"> <span id="hintsLabel"></span></label>
+<label><input type="checkbox" id="soundInput"> <span id="soundLabel"></span></label>
+<button class="act" id="savePrefs" value="save"></button>
+<button class="act ghost" id="closePrefs" value="cancel" formnovalidate></button>
+</form>
+</dialog>
+
+<script>
+const SUSPECTS=["Ana","Bruno","Carla","Dario"];
+const SOLUTION={Ana:["mask","gallery","21:00"],Bruno:["ruby","vault","22:00"],Carla:["jade","library","23:00"],Dario:["silver","hall","00:00"]};
+const ITEMS=["mask","ruby","jade","silver"],ROOMS=["gallery","vault","library","hall"],TIMES=["21:00","22:00","23:00","00:00"];
+const T={
+en:{title:"Misteryverse — Episode 1: Museum Break-In",greet:n=>n?`Welcome, ${n}! The team is waiting for your approval.`:"Welcome! The team is waiting for your approval.",
+teamH:"Meet the five buddies",styleNote:"Shiny white-plastic figures, natural clothes, identity by props. Sofia and Leo are twins — they finish each other's lines.",
+buddies:[["Milo","slim, witty · red scarf"],["Sofia","brainiac twin · notebook"],["Leo","chubby twin · magnifying glass"],["Nina","cheerleader energy · headphones"],["The fifth buddy","rounded muscleman · silent strength"]],
+storyH:"📺 Breaking news",story:"Break-in at the museum overnight. Valuables are missing. Four suspects, four items, four rooms, four times — and exactly one solution. Sofia pins the clues. Leo checks the grid. “No guessing,” say the twins together.",skip:"Skip to the puzzle",
+warmH:"Warm-ups",warm1Q:"1. Who was in the Gallery at 21:00?",warm2Q:"2. Which room was visited at 23:00?",warmRight:"Correct! The twins high-five.",warmWrong:"Not quite — check the clues below.",
+cluesH:"📌 The cork board — 7 clues",rule:"One suspect, one item, one room, one time each. Every clue is needed.",
+clues:["Ana was in the Gallery.","The person in the Vault took the Ruby Necklace.","Carla's item was the Jade Vase.","Dario was there at 00:00.","The person at 23:00 was in the Library.","The Gold Mask was taken at 21:00.","Bruno was in the Vault."],
+items:{mask:"Gold Mask",ruby:"Ruby Necklace",jade:"Jade Vase",silver:"Silver Coin"},rooms:{gallery:"Gallery",vault:"Vault",library:"Library",hall:"Hall"},
+gridH:"The canonical puzzle",gridHelp:"Assign an item, a room and a time to each suspect. Duplicates are flagged in red.",thS:"Suspect",thI:"Item",thR:"Room",thT:"Time",choose:"— choose —",
+check:"Check my grid",hint:"Hint",reset:"Reset",reveal:"Reveal solution",
+incomplete:"Fill every cell first — the team does not guess.",dup:"A duplicate is flagged in red. Each value is used once.",count:(a,b)=>`${a} of ${b} cells are right. Keep going!`,
+hints:["Start with the two people whose rooms are given.","The Vault and the Ruby Necklace belong to the same person.","21:00 goes with the Gold Mask.","One time is never named in the clues. It is forced by elimination — that is the twist."],
+hintsOff:"Hints are off in your preferences. You can turn them on with the ⚙️ settings icon.",
+revealConfirm:"Reveal the full solution? The villain will be busted.",finaleH:"🎉 Villain busted!",finale:"Bruno was in the locked Vault at 22:00 with the Ruby Necklace. Case closed — curtain, applause, twins bow together.",
+prefsH:"Preferences",langLegend:"Favourite language",nameLabel:"Your name",formLegend:"Story form",longLabel:"Long form (story first)",shortLabel:"Short form (skip to the puzzle)",hintsLabel:"Show hints",soundLabel:"Sound effects",save:"Save preferences",close:"Close"},
+it:{title:"Misteryverse — Episodio 1: Furto al museo",greet:n=>n?`Benvenuto, ${n}! La squadra aspetta la tua approvazione.`:"Benvenuto! La squadra aspetta la tua approvazione.",
+teamH:"Ecco i cinque amici",styleNote:"Figure lucide in plastica bianca, abiti naturali, identità dagli oggetti. Sofia e Leo sono gemelli — finiscono le frasi l'uno dell'altra.",
+buddies:[["Milo","snello, spiritoso · sciarpa rossa"],["Sofia","gemella cervellona · taccuino"],["Leo","gemello paffuto · lente d'ingrandimento"],["Nina","energia da cheerleader · cuffie"],["Il quinto amico","muscoloso arrotondato · forza silenziosa"]],
+storyH:"📺 Ultime notizie",story:"Furto al museo durante la notte. Oggetti preziosi scomparsi. Quattro sospetti, quattro oggetti, quattro stanze, quattro orari — e esattamente una soluzione. Sofia appende gli indizi. Leo controlla la griglia. «Niente supposizioni», dicono i gemelli insieme.",skip:"Salta al puzzle",
+warmH:"Riscaldamento",warm1Q:"1. Chi era nella Galleria alle 21:00?",warm2Q:"2. Quale stanza è stata visitata alle 23:00?",warmRight:"Corretto! I gemelli si danno il cinque.",warmWrong:"Non proprio — controlla gli indizi qui sotto.",
+cluesH:"📌 La bacheca — 7 indizi",rule:"Un sospetto, un oggetto, una stanza e un orario ciascuno. Ogni indizio è necessario.",
+clues:["Ana era nella Galleria.","La persona nella Camera blindata ha preso la Collana di rubini.","L'oggetto di Carla era il Vaso di giada.","Dario era lì alle 00:00.","La persona delle 23:00 era nella Biblioteca.","La Maschera d'oro è stata presa alle 21:00.","Bruno era nella Camera blindata."],
+items:{mask:"Maschera d'oro",ruby:"Collana di rubini",jade:"Vaso di giada",silver:"Moneta d'argento"},rooms:{gallery:"Galleria",vault:"Camera blindata",library:"Biblioteca",hall:"Atrio"},
+gridH:"Il puzzle canonico",gridHelp:"Assegna un oggetto, una stanza e un orario a ogni sospetto. I duplicati sono segnalati in rosso.",thS:"Sospetto",thI:"Oggetto",thR:"Stanza",thT:"Orario",choose:"— scegli —",
+check:"Controlla la mia griglia",hint:"Suggerimento",reset:"Ricomincia",reveal:"Rivela la soluzione",
+incomplete:"Completa prima tutte le caselle — la squadra non tira a indovinare.",dup:"Un duplicato è segnalato in rosso. Ogni valore si usa una volta.",count:(a,b)=>`${a} caselle su ${b} sono giuste. Continua così!`,
+hints:["Comincia dalle due persone le cui stanze sono date.","La Camera blindata e la Collana di rubini appartengono alla stessa persona.","Le 21:00 vanno con la Maschera d'oro.","Un orario non è mai nominato negli indizi. È forzato per eliminazione — questo è il colpo di scena."],
+hintsOff:"I suggerimenti sono disattivati nelle tue preferenze. Puoi attivarli con l'icona ⚙️ delle impostazioni.",
+revealConfirm:"Rivelare la soluzione completa? Il colpevole sarà smascherato.",finaleH:"🎉 Colpevole smascherato!",finale:"Bruno era nella Camera blindata chiusa a chiave alle 22:00 con la Collana di rubini. Caso chiuso — sipario, applausi, i gemelli si inchinano insieme.",
+prefsH:"Preferenze",langLegend:"Lingua preferita",nameLabel:"Il tuo nome",formLegend:"Forma della storia",longLabel:"Forma lunga (prima la storia)",shortLabel:"Forma breve (salta al puzzle)",hintsLabel:"Mostra suggerimenti",soundLabel:"Effetti sonori",save:"Salva preferenze",close:"Chiudi"},
+ro:{title:"Misteryverse — Episodul 1: Spargere la muzeu",greet:n=>n?`Bine ai venit, ${n}! Echipa așteaptă aprobarea ta.`:"Bine ai venit! Echipa așteaptă aprobarea ta.",
+teamH:"Cei cinci prieteni",styleNote:"Figurine lucioase din plastic alb, haine naturale, identitate prin obiecte. Sofia și Leo sunt gemeni — își termină propozițiile unul altuia.",
+buddies:[["Milo","suplu, spiritual · eșarfă roșie"],["Sofia","geamăna tocilară · caiet"],["Leo","geamănul dolofan · lupă"],["Nina","energie de majoretă · căști"],["Al cincilea prieten","musculos rotunjit · forță tăcută"]],
+storyH:"📺 Știri de ultimă oră",story:"Spargere la muzeu peste noapte. Obiecte de valoare au dispărut. Patru suspecți, patru obiecte, patru camere, patru ore — și exact o soluție. Sofia prinde indiciile. Leo verifică grila. „Fără ghicit”, spun gemenii împreună.",skip:"Sari la puzzle",
+warmH:"Încălzire",warm1Q:"1. Cine era în Galerie la 21:00?",warm2Q:"2. Ce cameră a fost vizitată la 23:00?",warmRight:"Corect! Gemenii bat palma.",warmWrong:"Nu chiar — verifică indiciile de mai jos.",
+cluesH:"📌 Panoul de plută — 7 indicii",rule:"Un suspect, un obiect, o cameră și o oră fiecare. Fiecare indiciu este necesar.",
+clues:["Ana era în Galerie.","Persoana din Seif a luat Colierul de rubine.","Obiectul Carlei era Vaza de jad.","Dario era acolo la 00:00.","Persoana de la 23:00 era în Bibliotecă.","Masca de aur a fost luată la 21:00.","Bruno era în Seif."],
+items:{mask:"Mască de aur",ruby:"Colier de rubine",jade:"Vază de jad",silver:"Monedă de argint"},rooms:{gallery:"Galerie",vault:"Seif",library:"Bibliotecă",hall:"Hol"},
+gridH:"Puzzle-ul canonic",gridHelp:"Atribuie un obiect, o cameră și o oră fiecărui suspect. Duplicatele sunt marcate cu roșu.",thS:"Suspect",thI:"Obiect",thR:"Cameră",thT:"Oră",choose:"— alege —",
+check:"Verifică grila mea",hint:"Indiciu",reset:"Resetează",reveal:"Dezvăluie soluția",
+incomplete:"Completează mai întâi toate casetele — echipa nu ghicește.",dup:"Un duplicat este marcat cu roșu. Fiecare valoare se folosește o dată.",count:(a,b)=>`${a} din ${b} casete sunt corecte. Continuă!`,
+hints:["Începe cu cele două persoane ale căror camere sunt date.","Seiful și Colierul de rubine aparțin aceleiași persoane.","Ora 21:00 merge cu Masca de aur.","O oră nu este numită niciodată în indicii. Este forțată prin eliminare — aceasta este răsturnarea."],
+hintsOff:"Indiciile sunt oprite în preferințele tale. Le poți porni cu pictograma ⚙️ de setări.",
+revealConfirm:"Dezvălui soluția completă? Răufăcătorul va fi demascat.",finaleH:"🎉 Răufăcător demascat!",finale:"Bruno era în Seiful încuiat la 22:00 cu Colierul de rubine. Caz închis — cortina, aplauze, gemenii se înclină împreună.",
+prefsH:"Preferințe",langLegend:"Limba preferată",nameLabel:"Numele tău",formLegend:"Forma poveștii",longLabel:"Formă lungă (povestea mai întâi)",shortLabel:"Formă scurtă (sari la puzzle)",hintsLabel:"Arată indicii",soundLabel:"Efecte sonore",save:"Salvează preferințele",close:"Închide"}
+};
+let prefs=JSON.parse(localStorage.getItem("misteryverse-prefs")||"null");
+let firstVisit=!prefs;
+if(!prefs)prefs={lang:(navigator.language||"en").slice(0,2),name:"",form:"long",hints:true,sound:false};
+if(!T[prefs.lang])prefs.lang="en";
+let hintIdx=0,solved=false;
+const $=id=>document.getElementById(id);
+function beep(){if(!prefs.sound)return;try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.frequency.value=660;o.connect(c.destination);o.start();o.stop(c.currentTime+.15)}catch(e){}}
+function options(vals,labels,cur){return `<option value="">${T[prefs.lang].choose}</option>`+vals.map(v=>`<option value="${v}"${v===cur?" selected":""}>${labels?labels[v]:v}</option>`).join("")}
+function currentGrid(){const g={};document.querySelectorAll("select[data-s]").forEach(s=>{g[s.dataset.s]=g[s.dataset.s]||[];g[s.dataset.s][+s.dataset.i]=s.value});return g}
+function render(keep){
+ const t=T[prefs.lang],old=keep?currentGrid():{};
+ document.documentElement.lang=prefs.lang;document.title=t.title;$("title").textContent=t.title;$("greet").textContent=t.greet(prefs.name);
+ $("teamH").textContent=t.teamH;$("styleNote").textContent=t.styleNote;
+ $("team").innerHTML=t.buddies.map(b=>`<div class="buddy"><div class="figure"></div><b>${b[0]}</b><span>${b[1]}</span></div>`).join("");
+ $("storyH").textContent=t.storyH;$("story").textContent=t.story;$("skipBtn").textContent=t.skip;
+ $("storyCard").style.display=prefs.form==="short"?"none":"";
+ $("warmH").textContent=t.warmH;$("warm1Q").textContent=t.warm1Q;$("warm2Q").textContent=t.warm2Q;
+ $("warm1").innerHTML=SUSPECTS.map(s=>`<button class="act ghost warm" data-a="${s==="Ana"}">${s}</button>`).join("");
+ $("warm2").innerHTML=ROOMS.map(r=>`<button class="act ghost warm" data-a="${r==="library"}">${t.rooms[r]}</button>`).join("");
+ document.querySelectorAll(".warm").forEach(b=>b.onclick=()=>{$("warmMsg").textContent=b.dataset.a==="true"?t.warmRight:t.warmWrong;if(b.dataset.a==="true")beep()});
+ $("cluesH").textContent=t.cluesH;$("rule").textContent=t.rule;$("clues").innerHTML=t.clues.map(c=>`<li>${c}</li>`).join("");
+ $("gridH").textContent=t.gridH;$("gridHelp").textContent=t.gridHelp;$("thS").textContent=t.thS;$("thI").textContent=t.thI;$("thR").textContent=t.thR;$("thT").textContent=t.thT;
+ $("grid").innerHTML=SUSPECTS.map(s=>{const o=old[s]||["","",""];return `<tr><td>${s}</td><td><select data-s="${s}" data-i="0">${options(ITEMS,t.items,o[0])}</select></td><td><select data-s="${s}" data-i="1">${options(ROOMS,t.rooms,o[1])}</select></td><td><select data-s="${s}" data-i="2">${options(TIMES,null,o[2])}</select></td></tr>`}).join("");
+ document.querySelectorAll("select[data-s]").forEach(s=>s.onchange=flagDups);flagDups();
+ $("checkBtn").textContent=t.check;$("hintBtn").textContent=t.hint;$("resetBtn").textContent=t.reset;$("revealBtn").textContent=t.reveal;
+ $("finaleH").textContent=t.finaleH;$("finaleText").textContent=t.finale;
+ $("solution").innerHTML="<table>"+SUSPECTS.map(s=>`<tr><td>${s}</td><td>${t.items[SOLUTION[s][0]]}</td><td>${t.rooms[SOLUTION[s][1]]}</td><td>${SOLUTION[s][2]}</td></tr>`).join("")+"</table>";
+ $("prefsH").textContent=t.prefsH;$("langLegend").textContent=t.langLegend;$("nameLabel").textContent=t.nameLabel;$("formLegend").textContent=t.formLegend;
+ $("longLabel").textContent=t.longLabel;$("shortLabel").textContent=t.shortLabel;$("hintsLabel").textContent=t.hintsLabel;$("soundLabel").textContent=t.soundLabel;
+ $("savePrefs").textContent=t.save;$("closePrefs").textContent=t.close;
+ document.querySelectorAll('input[name=lang]').forEach(r=>r.checked=r.value===prefs.lang);
+ document.querySelectorAll('input[name=form]').forEach(r=>r.checked=r.value===prefs.form);
+ $("nameInput").value=prefs.name;$("hintsInput").checked=prefs.hints;$("soundInput").checked=prefs.sound;
+}
+function flagDups(){let dup=false;for(let i=0;i<3;i++){const seen={};document.querySelectorAll(`select[data-i="${i}"]`).forEach(s=>{s.classList.remove("dup");if(s.value){if(seen[s.value]){s.classList.add("dup");seen[s.value].classList.add("dup");dup=true}else seen[s.value]=s}})}return dup}
+$("skipBtn").onclick=()=>$("puzzle").scrollIntoView({behavior:"smooth"});
+$("checkBtn").onclick=()=>{const t=T[prefs.lang],g=currentGrid();const vals=SUSPECTS.flatMap(s=>g[s]);
+ if(vals.some(v=>!v)){$("msg").textContent=t.incomplete;return}
+ if(flagDups()){$("msg").textContent=t.dup;return}
+ let right=0;SUSPECTS.forEach(s=>SOLUTION[s].forEach((v,i)=>{if(g[s][i]===v)right++}));
+ if(right===12){solved=true;$("finale").classList.add("show");$("msg").textContent=t.count(12,12);beep();$("finale").scrollIntoView({behavior:"smooth"})}
+ else{$("msg").textContent=t.count(right,12);$("finale").classList.remove("show")}};
+$("hintBtn").onclick=()=>{const t=T[prefs.lang];$("hint").textContent=prefs.hints?t.hints[Math.min(hintIdx++,t.hints.length-1)]:t.hintsOff};
+$("resetBtn").onclick=()=>{hintIdx=0;solved=false;$("msg").textContent="";$("hint").textContent="";$("warmMsg").textContent="";$("finale").classList.remove("show");render(false)};
+$("revealBtn").onclick=()=>{if(confirm(T[prefs.lang].revealConfirm)){$("finale").classList.add("show");$("finale").scrollIntoView({behavior:"smooth"})}};
+$("settingsBtn").onclick=()=>{render(true);$("prefs").showModal()};
+$("prefsForm").addEventListener("submit",e=>{if(e.submitter&&e.submitter.value==="save"){
+ prefs.lang=document.querySelector('input[name=lang]:checked').value;
+ prefs.name=$("nameInput").value.trim();
+ prefs.form=document.querySelector('input[name=form]:checked').value;
+ prefs.hints=$("hintsInput").checked;prefs.sound=$("soundInput").checked;
+ localStorage.setItem("misteryverse-prefs",JSON.stringify(prefs));render(true);beep()}});
+document.querySelectorAll('input[name=lang]').forEach(r=>r.onchange=()=>{prefs.lang=r.value;const wasOpen=$("prefs").open;render(true);if(wasOpen&&!$("prefs").open)$("prefs").showModal()});
+render(false);
+if(firstVisit)$("prefs").showModal();
+</script>
+</body>
+</html>
