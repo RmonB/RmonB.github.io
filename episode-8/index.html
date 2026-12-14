@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misteryverse — Episode 8: The Stolen Star Chart</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#2b6cb0;color:#1a202c}
+header{position:sticky;top:0;background:#1a365d;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5}
+header h1{font-size:1.1rem;margin:0}
+#settingsBtn{background:#fff;border:0;border-radius:999px;width:44px;height:44px;font-size:22px;cursor:pointer;flex:0 0 auto}
+main{max-width:860px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:18px;padding:18px;margin:0 0 16px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.team{display:flex;flex-wrap:wrap;gap:10px}
+.buddy{flex:1 1 140px;background:#ebf4ff;border-radius:14px;padding:12px;text-align:center}
+.figure{width:54px;height:64px;margin:0 auto 8px;background:linear-gradient(145deg,#fff,#dbe7f3);border-radius:50% 50% 42% 42%/58% 58% 36% 36%;box-shadow:inset -8px -8px 14px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.15);position:relative}
+.figure:after{content:"";position:absolute;left:14px;right:14px;top:34px;height:10px;border-bottom:3px solid #cbd5e0;border-radius:50%}
+.buddy b{display:block}.buddy span{font-size:.85rem;color:#4a5568}
+.cork{background:#b7791f;background-image:radial-gradient(rgba(0,0,0,.15) 1px,transparent 1px);background-size:14px 14px;color:#fff}
+.cork li{background:#fff;color:#1a202c;border-radius:8px;padding:9px 12px;margin:8px 0;list-style:none}
+.cork ol{padding:0}
+table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left}
+select{width:100%;padding:9px;border-radius:8px;border:1px solid #a0aec0;background:#fff}
+select.dup{border-color:#c53030;background:#fff5f5}
+button.act{background:#c53030;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer;margin:6px 6px 6px 0}
+button.ghost{background:#edf2f7;color:#1a202c}
+#msg{font-weight:700;min-height:1.4em}.diff{display:inline-block;background:#ebf8ff;color:#2a4365;border-radius:999px;padding:4px 12px;font-weight:700;font-size:.85rem}
+dialog{border:0;border-radius:18px;padding:22px;max-width:min(92vw,440px);width:100%}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog label{display:block;margin:12px 0}
+dialog input[type=text]{width:100%;padding:10px;border-radius:8px;border:1px solid #a0aec0}
+fieldset{border:1px solid #e2e8f0;border-radius:12px;margin:12px 0}
+.finale{display:none;background:#1a365d;color:#fff;text-align:center}
+.finale.show{display:block}
+.small{font-size:.9rem;color:#4a5568}.cork .small{color:#fff}
+@media(max-width:640px){th:nth-child(1){display:none}td:nth-child(1){font-weight:700}table,thead,tbody,tr,td{display:block}thead{display:none}tr{border:1px solid #e2e8f0;border-radius:12px;margin:10px 0;padding:8px}td{border:0}}
+</style>
+</head>
+<body>
+<header><h1 id="title"></h1><button id="settingsBtn" aria-label="Settings">⚙️</button></header>
+<main>
+<p id="greet" style="color:#fff;font-weight:700"></p><p><span class="diff" id="diff"></span></p>
+<section class="card"><h2 id="teamH"></h2><div class="team" id="team"></div><p class="small" id="styleNote"></p></section>
+<section class="card" id="storyCard"><h2 id="storyH"></h2><p id="story"></p><button class="act ghost" id="skipBtn"></button></section>
+<section class="card"><h2 id="warmH"></h2><p id="warm1Q"></p><div id="warm1"></div><p id="warm2Q"></p><div id="warm2"></div><p id="warmMsg"></p></section>
+<section class="card cork" id="puzzle"><h2 id="cluesH"></h2><ol id="clues"></ol><p class="small" id="rule"></p></section>
+<section class="card"><h2 id="gridH"></h2><p id="gridHelp"></p>
+<table><thead><tr><th id="thS"></th><th id="thI"></th><th id="thR"></th><th id="thT"></th></tr></thead><tbody id="grid"></tbody></table>
+<p id="msg" role="status"></p>
+<button class="act" id="checkBtn"></button><button class="act ghost" id="hintBtn"></button><button class="act ghost" id="resetBtn"></button><button class="act ghost" id="revealBtn"></button>
+<p id="hint" class="small"></p></section>
+<section class="card finale" id="finale"><h2 id="finaleH"></h2><p id="finaleText"></p><div id="solution"></div></section>
+</main>
+
+<dialog id="prefs">
+<form method="dialog" id="prefsForm">
+<h2 id="prefsH"></h2>
+<fieldset><legend id="langLegend"></legend>
+<label><input type="radio" name="lang" value="en"> English</label>
+<label><input type="radio" name="lang" value="it"> Italiano</label>
+<label><input type="radio" name="lang" value="ro"> Română</label>
+</fieldset>
+<label><span id="nameLabel"></span><input type="text" id="nameInput" autocomplete="name" maxlength="40"></label>
+<fieldset><legend id="formLegend"></legend>
+<label><input type="radio" name="form" value="long"> <span id="longLabel"></span></label>
+<label><input type="radio" name="form" value="short"> <span id="shortLabel"></span></label>
+</fieldset>
+<label><input type="checkbox" id="hintsInput"> <span id="hintsLabel"></span></label>
+<label><input type="checkbox" id="soundInput"> <span id="soundLabel"></span></label>
+<button class="act" id="savePrefs" value="save"></button>
+<button class="act ghost" id="closePrefs" value="cancel" formnovalidate></button>
+</form>
+</dialog>
+
+<script>
+const SUSPECTS=["Sara", "Tomas", "Uma", "Victor", "Wren"],SOLUTION={"Sara": ["moon", "terrace", "20:00"], "Tomas": ["comet", "control", "22:00"], "Uma": ["astrolabe", "archive", "00:00"], "Victor": ["chart", "dome", "23:00"], "Wren": ["lens", "planetarium", "21:00"]},ITEMS=["moon", "comet", "astrolabe", "chart", "lens"],ROOMS=["terrace", "control", "archive", "dome", "planetarium"],TIMES=["20:00", "21:00", "22:00", "23:00", "00:00"],WARM=[["suspect", "Sara"], ["room", "planetarium"]],TOTAL=SUSPECTS.length*3;
+const T={"en": {"teamH": "Meet the five buddies", "styleNote": "Shiny white-plastic figures, natural clothes, identity by props. Sofia and Leo are twins — they finish each other's lines.", "buddies": [["Milo", "slim, witty · red scarf"], ["Sofia", "brainiac twin · glasses, notebook"], ["Leo", "chubby twin · magnifying glass"], ["Nina", "cheerleader energy · headphones"], ["The fifth buddy", "rounded muscleman · silent strength"]], "skip": "Skip to the puzzle", "warmH": "Warm-ups", "warmRight": "Correct! The twins high-five.", "warmWrong": "Not quite — check the clues below.", "cluesH": "📌 The cork board — 10 clues", "rule": "One suspect, one item, one place, one time each. Every clue is needed. Hard · 5×5.", "gridH": "The canonical puzzle", "gridHelp": "Assign an item, a place and a time to each suspect. Duplicates are flagged in red.", "thS": "Suspect", "thT": "Time", "choose": "— choose —", "check": "Check my grid", "hint": "Hint", "reset": "Reset", "reveal": "Reveal solution", "incomplete": "Fill every cell first — the team does not guess.", "dup": "A duplicate is flagged in red. Each value is used once.", "hintsOff": "Hints are off in your preferences. You can turn them on with the ⚙️ settings icon.", "revealConfirm": "Reveal the full solution into the grid? The finale follows when you check it.", "revealed": "Solution filled in — press “Check my grid” for the finale.", "finaleH": "🎉 Villain busted!", "diff": "Hard · 5×5", "prefsH": "Preferences", "langLegend": "Favourite language", "nameLabel": "Your name", "formLegend": "Story form", "longLabel": "Long form (story first)", "shortLabel": "Short form (skip to the puzzle)", "hintsLabel": "Show hints", "soundLabel": "Sound effects", "save": "Save preferences", "close": "Close", "title": "Misteryverse — Episode 8: The Stolen Star Chart", "storyH": "📞 The phone rings", "thI": "Item", "thR": "Place", "story": "The phone rings. The night astronomer, calm and furious: “The comet is in one hour. The Star Chart is gone. Everyone swears they were under a different sky.” Five suspects, five items, five places, five times — and not one direct clue: comparison clues decide who was where, and when. Milo: “Five suspects this time—” Sofia: “—five items, five places,” Leo: “—five times, and exactly one—” Sofia: “—solution. Hard level, partner.”", "warm1Q": "1. Who was on the Terrace at 20:00?", "warm2Q": "2. Which place was visited at 21:00?", "clues": ["Wren was there exactly one time slot after Sara.", "Uma was there at least two time slots after Tomas.", "Tomas was there later than Wren.", "The person in the Archive took the Silver Astrolabe.", "The Moon Photograph was taken at 20:00.", "The person there at 21:00 was in the Planetarium.", "The person in the Control Room took the Comet Notebook.", "The person there at 23:00 was in the Dome.", "The Brass Lens was taken at 21:00.", "The Silver Astrolabe was taken at 00:00."], "items": {"moon": "Moon Photograph", "comet": "Comet Notebook", "astrolabe": "Silver Astrolabe", "chart": "Star Chart", "lens": "Brass Lens"}, "rooms": {"terrace": "Terrace", "control": "Control Room", "archive": "Archive", "dome": "Dome", "planetarium": "Planetarium"}, "hints": ["Start with the comparisons: Wren right after Sara, Tomas later than Wren, and Uma at least two slots after Tomas — that chain stretches across the whole night.", "Anchor the fixed links: the Moon Photograph at 20:00, the Brass Lens at 21:00 in the Planetarium, the Dome at 23:00, and the Silver Astrolabe at 00:00 in the Archive.", "Try placing the comparison chain on the five time slots — only one arrangement lets all four people in the chain fit.", "Once the time chain is fixed, match the Control Room and Comet Notebook, then finish the remaining places and items by elimination."], "finale": "Victor was in the Dome at 23:00 with the Star Chart. The chart is back under the dome in time for the comet, and the whole team watches it cross the little sky. Nina counts down through her headphones; the fifth buddy holds the dome door; the twins whisper the same wish at the same time."}, "it": {"teamH": "Ecco i cinque amici", "styleNote": "Figure lucide in plastica bianca, abiti naturali, identità dagli oggetti. Sofia e Leo sono gemelli — finiscono le frasi l'uno dell'altra.", "buddies": [["Milo", "snello, spiritoso · sciarpa rossa"], ["Sofia", "gemella cervellona · occhiali, taccuino"], ["Leo", "gemello paffuto · lente d'ingrandimento"], ["Nina", "energia da cheerleader · cuffie"], ["Il quinto amico", "muscoloso arrotondato · forza silenziosa"]], "skip": "Salta al puzzle", "warmH": "Riscaldamento", "warmRight": "Corretto! I gemelli si danno il cinque.", "warmWrong": "Non proprio — controlla gli indizi qui sotto.", "cluesH": "📌 La bacheca — 10 indizi", "rule": "Un sospetto, un oggetto, un luogo e un orario ciascuno. Ogni indizio è necessario. Difficile · 5×5.", "gridH": "Il puzzle canonico", "gridHelp": "Assegna un oggetto, un luogo e un orario a ogni sospetto. I duplicati sono segnalati in rosso.", "thS": "Sospetto", "thT": "Orario", "choose": "— scegli —", "check": "Controlla la mia griglia", "hint": "Suggerimento", "reset": "Ricomincia", "reveal": "Rivela la soluzione", "incomplete": "Completa prima tutte le caselle — la squadra non tira a indovinare.", "dup": "Un duplicato è segnalato in rosso. Ogni valore si usa una volta.", "hintsOff": "I suggerimenti sono disattivati nelle tue preferenze. Puoi attivarli con l'icona ⚙️ delle impostazioni.", "revealConfirm": "Inserire la soluzione completa nella griglia? Il finale arriva quando la controlli.", "revealed": "Soluzione inserita — premi «Controlla la mia griglia» per il finale.", "finaleH": "🎉 Colpevole smascherato!", "diff": "Difficile · 5×5", "prefsH": "Preferenze", "langLegend": "Lingua preferita", "nameLabel": "Il tuo nome", "formLegend": "Forma della storia", "longLabel": "Forma lunga (prima la storia)", "shortLabel": "Forma breve (salta al puzzle)", "hintsLabel": "Mostra suggerimenti", "soundLabel": "Effetti sonori", "save": "Salva preferenze", "close": "Chiudi", "title": "Misteryverse — Episodio 8: La carta stellare rubata", "storyH": "📞 Il telefono squilla", "thI": "Oggetto", "thR": "Luogo", "story": "Il telefono squilla. L'astronoma della notte, calma e furiosa: «La cometa arriva tra un'ora. La Carta stellare è sparita. Tutti giurano di essere stati sotto un cielo diverso.» Cinque sospetti, cinque oggetti, cinque luoghi, cinque orari — e nemmeno un indizio diretto: gli indizi di confronto decidono chi era dove, e quando. Milo: «Cinque sospetti questa volta—» Sofia: «—cinque oggetti, cinque luoghi,» Leo: «—cinque orari, ed esattamente una—» Sofia: «—soluzione. Livello difficile, partner.»", "warm1Q": "1. Chi era sulla Terrazza alle 20:00?", "warm2Q": "2. Quale luogo è stato visitato alle 21:00?", "clues": ["Wren era lì esattamente un intervallo dopo Sara.", "Uma era lì almeno due intervalli dopo Tomas.", "Tomas era lì più tardi di Wren.", "La persona in Archivio ha preso l'Astrolabio d'argento.", "La Fotografia della Luna è stata presa alle 20:00.", "La persona lì alle 21:00 era nel Planetario.", "La persona nella Sala di controllo ha preso il Quaderno della cometa.", "La persona lì alle 23:00 era nella Cupola.", "La Lente d'ottone è stata presa alle 21:00.", "L'Astrolabio d'argento è stato preso alle 00:00."], "items": {"moon": "Fotografia della Luna", "comet": "Quaderno della cometa", "astrolabe": "Astrolabio d'argento", "chart": "Carta stellare", "lens": "Lente d'ottone"}, "rooms": {"terrace": "Terrazza", "control": "Sala di controllo", "archive": "Archivio", "dome": "Cupola", "planetarium": "Planetario"}, "hints": ["Comincia dai confronti: Wren subito dopo Sara, Tomas più tardi di Wren e Uma almeno due intervalli dopo Tomas — quella catena si allunga per tutta la notte.", "Ancora i collegamenti fissi: la Fotografia della Luna alle 20:00, la Lente d'ottone alle 21:00 nel Planetario, la Cupola alle 23:00 e l'Astrolabio d'argento alle 00:00 in Archivio.", "Prova a mettere la catena di confronti sui cinque intervalli — solo una disposizione fa entrare tutte e quattro le persone della catena.", "Quando la catena degli orari è fissata, abbina la Sala di controllo e il Quaderno della cometa, poi finisci luoghi e oggetti rimasti per eliminazione."], "finale": "Victor era nella Cupola alle 23:00 con la Carta stellare. La carta è di nuovo sotto la cupola in tempo per la cometa, e tutta la squadra la guarda attraversare il piccolo cielo. Nina fa il conto alla rovescia nelle cuffie; il quinto amico tiene la porta della cupola; i gemelli sussurrano lo stesso desiderio nello stesso momento."}, "ro": {"teamH": "Cei cinci prieteni", "styleNote": "Figurine lucioase din plastic alb, haine naturale, identitate prin obiecte. Sofia și Leo sunt gemeni — își termină propozițiile unul altuia.", "buddies": [["Milo", "suplu, spiritual · eșarfă roșie"], ["Sofia", "geamăna tocilară · ochelari, caiet"], ["Leo", "geamănul dolofan · lupă"], ["Nina", "energie de majoretă · căști"], ["Al cincilea prieten", "musculos rotunjit · forță tăcută"]], "skip": "Sari la puzzle", "warmH": "Încălzire", "warmRight": "Corect! Gemenii bat palma.", "warmWrong": "Nu chiar — verifică indiciile de mai jos.", "cluesH": "📌 Panoul de plută — 10 indicii", "rule": "Un suspect, un obiect, un loc și o oră fiecare. Fiecare indiciu este necesar. Greu · 5×5.", "gridH": "Puzzle-ul canonic", "gridHelp": "Atribuie un obiect, un loc și o oră fiecărui suspect. Duplicatele sunt marcate cu roșu.", "thS": "Suspect", "thT": "Oră", "choose": "— alege —", "check": "Verifică grila mea", "hint": "Indiciu", "reset": "Resetează", "reveal": "Dezvăluie soluția", "incomplete": "Completează mai întâi toate casetele — echipa nu ghicește.", "dup": "Un duplicat este marcat cu roșu. Fiecare valoare se folosește o dată.", "hintsOff": "Indiciile sunt oprite în preferințele tale. Le poți porni cu pictograma ⚙️ de setări.", "revealConfirm": "Completez grila cu soluția întreagă? Finalul vine când o verifici.", "revealed": "Soluția a fost completată — apasă „Verifică grila mea” pentru final.", "finaleH": "🎉 Răufăcător demascat!", "diff": "Greu · 5×5", "prefsH": "Preferințe", "langLegend": "Limba preferată", "nameLabel": "Numele tău", "formLegend": "Forma poveștii", "longLabel": "Formă lungă (povestea mai întâi)", "shortLabel": "Formă scurtă (sari la puzzle)", "hintsLabel": "Arată indicii", "soundLabel": "Efecte sonore", "save": "Salvează preferințele", "close": "Închide", "title": "Misteryverse — Episodul 8: Harta stelară furată", "storyH": "📞 Telefonul sună", "thI": "Obiect", "thR": "Loc", "story": "Telefonul sună. Astronomul de noapte, calm și furios: „Cometa vine într-o oră. Harta stelară a dispărut. Toată lumea jură că a fost sub un alt cer.” Cinci suspecți, cinci obiecte, cinci locuri, cinci ore — și niciun indiciu direct: indiciile de comparație decid cine era unde și când. Milo: „Cinci suspecți de data aceasta—” Sofia: „—cinci obiecte, cinci locuri,” Leo: „—cinci ore și exact o—” Sofia: „—soluție. Nivel greu, partenere.”", "warm1Q": "1. Cine era pe Terasă la 20:00?", "warm2Q": "2. Ce loc a fost vizitat la 21:00?", "clues": ["Wren era acolo exact cu un interval după Sara.", "Uma era acolo cu cel puțin două intervale după Tomas.", "Tomas era acolo mai târziu decât Wren.", "Persoana din Arhivă a luat Astrolabul de argint.", "Fotografia Lunii a fost luată la 20:00.", "Persoana de acolo la 21:00 era în Planetariu.", "Persoana din Sala de control a luat Caietul cometei.", "Persoana de acolo la 23:00 era în Cupolă.", "Lentila de alamă a fost luată la 21:00.", "Astrolabul de argint a fost luat la 00:00."], "items": {"moon": "Fotografia Lunii", "comet": "Caietul cometei", "astrolabe": "Astrolabul de argint", "chart": "Harta stelară", "lens": "Lentila de alamă"}, "rooms": {"terrace": "Terasă", "control": "Sala de control", "archive": "Arhivă", "dome": "Cupolă", "planetarium": "Planetariu"}, "hints": ["Începe cu comparațiile: Wren chiar după Sara, Tomas mai târziu decât Wren și Uma cu cel puțin două intervale după Tomas — lanțul acesta se întinde peste toată noaptea.", "Fixează legăturile sigure: Fotografia Lunii la 20:00, Lentila de alamă la 21:00 în Planetariu, Cupola la 23:00 și Astrolabul de argint la 00:00 în Arhivă.", "Încearcă să așezi lanțul de comparație pe cele cinci intervale — o singură aranjare lasă loc tuturor celor patru persoane din lanț.", "După ce lanțul orelor este fixat, potrivește Sala de control și Caietul cometei, apoi termină locurile și obiectele rămase prin eliminare."], "finale": "Victor era în Cupolă la 23:00 cu Harta stelară. Harta este înapoi sub cupolă la timp pentru cometă, iar întreaga echipă o privește traversând micul cer. Nina numără invers prin căști; al cincilea prieten ține ușa cupolei; gemenii șoptesc aceeași dorință în același timp."}};
+T.en.greet=n=>n?`Welcome, ${n}! The team is waiting for your approval.`:"Welcome! The team is waiting for your approval.";
+T.it.greet=n=>n?`Benvenuto, ${n}! La squadra aspetta la tua approvazione.`:"Benvenuto! La squadra aspetta la tua approvazione.";
+T.ro.greet=n=>n?`Bine ai venit, ${n}! Echipa așteaptă aprobarea ta.`:"Bine ai venit! Echipa așteaptă aprobarea ta.";
+T.en.count=(a,b)=>`${a} of ${b} cells are right. Keep going!`;
+T.it.count=(a,b)=>`${a} caselle su ${b} sono giuste. Continua così!`;
+T.ro.count=(a,b)=>`${a} din ${b} casete sunt corecte. Continuă!`;
+let prefs=JSON.parse(localStorage.getItem("misteryverse-prefs")||"null");
+let firstVisit=!prefs;
+if(!prefs)prefs={lang:(navigator.language||"en").slice(0,2),name:"",form:"long",hints:true,sound:false};
+if(!T[prefs.lang])prefs.lang="en";
+let hintIdx=0,solved=false;
+const $=id=>document.getElementById(id);
+function beep(){if(!prefs.sound)return;try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.frequency.value=660;o.connect(c.destination);o.start();o.stop(c.currentTime+.15)}catch(e){}}
+function options(vals,labels,cur){return `<option value="">${T[prefs.lang].choose}</option>`+vals.map(v=>`<option value="${v}"${v===cur?" selected":""}>${labels?labels[v]:v}</option>`).join("")}
+function currentGrid(){const g={};document.querySelectorAll("select[data-s]").forEach(s=>{g[s.dataset.s]=g[s.dataset.s]||[];g[s.dataset.s][+s.dataset.i]=s.value});return g}
+function warmButtons(w,t){const vals=w[0]==="suspect"?SUSPECTS:w[0]==="room"?ROOMS:w[0]==="item"?ITEMS:TIMES;const label=v=>w[0]==="suspect"||w[0]==="time"?v:w[0]==="room"?t.rooms[v]:t.items[v];return vals.map(v=>`<button class="act ghost warm" data-a="${v===w[1]}">${label(v)}</button>`).join("")}
+function render(keep){
+ const t=T[prefs.lang],old=keep?currentGrid():{};
+ document.documentElement.lang=prefs.lang;document.title=t.title;$("title").textContent=t.title;$("greet").textContent=t.greet(prefs.name);$("diff").textContent=t.diff;
+ $("teamH").textContent=t.teamH;$("styleNote").textContent=t.styleNote;
+ $("team").innerHTML=t.buddies.map(b=>`<div class="buddy"><div class="figure"></div><b>${b[0]}</b><span>${b[1]}</span></div>`).join("");
+ $("storyH").textContent=t.storyH;$("story").textContent=t.story;$("skipBtn").textContent=t.skip;
+ $("storyCard").style.display=prefs.form==="short"?"none":"";
+ $("warmH").textContent=t.warmH;$("warm1Q").textContent=t.warm1Q;$("warm2Q").textContent=t.warm2Q;
+ $("warm1").innerHTML=warmButtons(WARM[0],t);$("warm2").innerHTML=warmButtons(WARM[1],t);
+ document.querySelectorAll(".warm").forEach(b=>b.onclick=()=>{$("warmMsg").textContent=b.dataset.a==="true"?t.warmRight:t.warmWrong;if(b.dataset.a==="true")beep()});
+ $("cluesH").textContent=t.cluesH;$("rule").textContent=t.rule;$("clues").innerHTML=t.clues.map(c=>`<li>${c}</li>`).join("");
+ $("gridH").textContent=t.gridH;$("gridHelp").textContent=t.gridHelp;$("thS").textContent=t.thS;$("thI").textContent=t.thI;$("thR").textContent=t.thR;$("thT").textContent=t.thT;
+ $("grid").innerHTML=SUSPECTS.map(s=>{const o=old[s]||["","",""];return `<tr><td>${s}</td><td><select data-s="${s}" data-i="0">${options(ITEMS,t.items,o[0])}</select></td><td><select data-s="${s}" data-i="1">${options(ROOMS,t.rooms,o[1])}</select></td><td><select data-s="${s}" data-i="2">${options(TIMES,null,o[2])}</select></td></tr>`}).join("");
+ document.querySelectorAll("select[data-s]").forEach(s=>s.onchange=flagDups);flagDups();
+ $("checkBtn").textContent=t.check;$("hintBtn").textContent=t.hint;$("resetBtn").textContent=t.reset;$("revealBtn").textContent=t.reveal;
+ $("finaleH").textContent=t.finaleH;$("finaleText").textContent=t.finale;
+ $("solution").innerHTML="<table>"+SUSPECTS.map(s=>`<tr><td>${s}</td><td>${t.items[SOLUTION[s][0]]}</td><td>${t.rooms[SOLUTION[s][1]]}</td><td>${SOLUTION[s][2]}</td></tr>`).join("")+"</table>";
+ $("prefsH").textContent=t.prefsH;$("langLegend").textContent=t.langLegend;$("nameLabel").textContent=t.nameLabel;$("formLegend").textContent=t.formLegend;
+ $("longLabel").textContent=t.longLabel;$("shortLabel").textContent=t.shortLabel;$("hintsLabel").textContent=t.hintsLabel;$("soundLabel").textContent=t.soundLabel;
+ $("savePrefs").textContent=t.save;$("closePrefs").textContent=t.close;
+ document.querySelectorAll('input[name=lang]').forEach(r=>r.checked=r.value===prefs.lang);
+ document.querySelectorAll('input[name=form]').forEach(r=>r.checked=r.value===prefs.form);
+ $("nameInput").value=prefs.name;$("hintsInput").checked=prefs.hints;$("soundInput").checked=prefs.sound;
+}
+function flagDups(){let dup=false;for(let i=0;i<3;i++){const seen={};document.querySelectorAll(`select[data-i="${i}"]`).forEach(s=>{s.classList.remove("dup");if(s.value){if(seen[s.value]){s.classList.add("dup");seen[s.value].classList.add("dup");dup=true}else seen[s.value]=s}})}return dup}
+$("skipBtn").onclick=()=>$("puzzle").scrollIntoView({behavior:"smooth"});
+$("checkBtn").onclick=()=>{const t=T[prefs.lang],g=currentGrid();const vals=SUSPECTS.flatMap(s=>g[s]);
+ if(vals.some(v=>!v)){$("msg").textContent=t.incomplete;return}
+ if(flagDups()){$("msg").textContent=t.dup;return}
+ let right=0;SUSPECTS.forEach(s=>SOLUTION[s].forEach((v,i)=>{if(g[s][i]===v)right++}));
+ if(right===TOTAL){solved=true;$("finale").classList.add("show");$("msg").textContent=t.count(TOTAL,TOTAL);beep();$("finale").scrollIntoView({behavior:"smooth"})}
+ else{$("msg").textContent=t.count(right,TOTAL);$("finale").classList.remove("show")}};
+$("hintBtn").onclick=()=>{const t=T[prefs.lang];$("hint").textContent=prefs.hints?t.hints[Math.min(hintIdx++,t.hints.length-1)]:t.hintsOff};
+$("resetBtn").onclick=()=>{hintIdx=0;solved=false;$("msg").textContent="";$("hint").textContent="";$("warmMsg").textContent="";$("finale").classList.remove("show");render(false)};
+$("revealBtn").onclick=()=>{if(confirm(T[prefs.lang].revealConfirm)){document.querySelectorAll("select[data-s]").forEach(s=>{s.value=SOLUTION[s.dataset.s][+s.dataset.i]});flagDups();$("finale").classList.remove("show");$("msg").textContent=T[prefs.lang].revealed}};
+$("settingsBtn").onclick=()=>{render(true);$("prefs").showModal()};
+$("nameInput").addEventListener("input",e=>{prefs.name=e.target.value.trim();$("greet").textContent=T[prefs.lang].greet(prefs.name)});
+$("prefsForm").addEventListener("submit",e=>{if(e.submitter&&e.submitter.value==="save"){
+ prefs.lang=document.querySelector('input[name=lang]:checked').value;
+ prefs.name=$("nameInput").value.trim();
+ prefs.form=document.querySelector('input[name=form]:checked').value;
+ prefs.hints=$("hintsInput").checked;prefs.sound=$("soundInput").checked;
+ localStorage.setItem("misteryverse-prefs",JSON.stringify(prefs));render(true);beep()}});
+document.querySelectorAll('input[name=lang]').forEach(r=>r.onchange=()=>{prefs.lang=r.value;const wasOpen=$("prefs").open;render(true);if(wasOpen&&!$("prefs").open)$("prefs").showModal()});
+render(false);
+if(firstVisit)$("prefs").showModal();
+</script>
+</body>
+</html>

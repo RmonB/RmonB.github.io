@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Misteryverse — Episode 12: Who Stole the Cork Board?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#2b6cb0;color:#1a202c}
+header{position:sticky;top:0;background:#1a365d;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5}
+header h1{font-size:1.1rem;margin:0}
+#settingsBtn{background:#fff;border:0;border-radius:999px;width:44px;height:44px;font-size:22px;cursor:pointer;flex:0 0 auto}
+main{max-width:860px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:18px;padding:18px;margin:0 0 16px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.team{display:flex;flex-wrap:wrap;gap:10px}
+.buddy{flex:1 1 140px;background:#ebf4ff;border-radius:14px;padding:12px;text-align:center}
+.figure{width:54px;height:64px;margin:0 auto 8px;background:linear-gradient(145deg,#fff,#dbe7f3);border-radius:50% 50% 42% 42%/58% 58% 36% 36%;box-shadow:inset -8px -8px 14px rgba(0,0,0,.12),0 4px 8px rgba(0,0,0,.15);position:relative}
+.figure:after{content:"";position:absolute;left:14px;right:14px;top:34px;height:10px;border-bottom:3px solid #cbd5e0;border-radius:50%}
+.buddy b{display:block}.buddy span{font-size:.85rem;color:#4a5568}
+.cork{background:#b7791f;background-image:radial-gradient(rgba(0,0,0,.15) 1px,transparent 1px);background-size:14px 14px;color:#fff}
+.cork li{background:#fff;color:#1a202c;border-radius:8px;padding:9px 12px;margin:8px 0;list-style:none}
+.cork ol{padding:0}
+table{width:100%;border-collapse:collapse}th,td{padding:8px;border-bottom:1px solid #e2e8f0;text-align:left}
+select{width:100%;padding:9px;border-radius:8px;border:1px solid #a0aec0;background:#fff}
+select.dup{border-color:#c53030;background:#fff5f5}
+button.act{background:#c53030;color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:700;cursor:pointer;margin:6px 6px 6px 0}
+button.ghost{background:#edf2f7;color:#1a202c}
+#msg{font-weight:700;min-height:1.4em}.diff{display:inline-block;background:#ebf8ff;color:#2a4365;border-radius:999px;padding:4px 12px;font-weight:700;font-size:.85rem}
+dialog{border:0;border-radius:18px;padding:22px;max-width:min(92vw,440px);width:100%}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog label{display:block;margin:12px 0}
+dialog input[type=text]{width:100%;padding:10px;border-radius:8px;border:1px solid #a0aec0}
+fieldset{border:1px solid #e2e8f0;border-radius:12px;margin:12px 0}
+.finale{display:none;background:#1a365d;color:#fff;text-align:center}
+.finale.show{display:block}
+.small{font-size:.9rem;color:#4a5568}.cork .small{color:#fff}
+@media(max-width:640px){th:nth-child(1){display:none}td:nth-child(1){font-weight:700}table,thead,tbody,tr,td{display:block}thead{display:none}tr{border:1px solid #e2e8f0;border-radius:12px;margin:10px 0;padding:8px}td{border:0}}
+</style>
+</head>
+<body>
+<header><h1 id="title"></h1><button id="settingsBtn" aria-label="Settings">⚙️</button></header>
+<main>
+<p id="greet" style="color:#fff;font-weight:700"></p><p><span class="diff" id="diff"></span></p>
+<section class="card"><h2 id="teamH"></h2><div class="team" id="team"></div><p class="small" id="styleNote"></p></section>
+<section class="card" id="storyCard"><h2 id="storyH"></h2><p id="story"></p><button class="act ghost" id="skipBtn"></button></section>
+<section class="card"><h2 id="warmH"></h2><p id="warm1Q"></p><div id="warm1"></div><p id="warm2Q"></p><div id="warm2"></div><p id="warmMsg"></p></section>
+<section class="card cork" id="puzzle"><h2 id="cluesH"></h2><ol id="clues"></ol><p class="small" id="rule"></p></section>
+<section class="card"><h2 id="gridH"></h2><p id="gridHelp"></p>
+<table><thead><tr><th id="thS"></th><th id="thI"></th><th id="thR"></th><th id="thT"></th></tr></thead><tbody id="grid"></tbody></table>
+<p id="msg" role="status"></p>
+<button class="act" id="checkBtn"></button><button class="act ghost" id="hintBtn"></button><button class="act ghost" id="resetBtn"></button><button class="act ghost" id="revealBtn"></button>
+<p id="hint" class="small"></p></section>
+<section class="card finale" id="finale"><h2 id="finaleH"></h2><p id="finaleText"></p><div id="solution"></div></section>
+</main>
+
+<dialog id="prefs">
+<form method="dialog" id="prefsForm">
+<h2 id="prefsH"></h2>
+<fieldset><legend id="langLegend"></legend>
+<label><input type="radio" name="lang" value="en"> English</label>
+<label><input type="radio" name="lang" value="it"> Italiano</label>
+<label><input type="radio" name="lang" value="ro"> Română</label>
+</fieldset>
+<label><span id="nameLabel"></span><input type="text" id="nameInput" autocomplete="name" maxlength="40"></label>
+<fieldset><legend id="formLegend"></legend>
+<label><input type="radio" name="form" value="long"> <span id="longLabel"></span></label>
+<label><input type="radio" name="form" value="short"> <span id="shortLabel"></span></label>
+</fieldset>
+<label><input type="checkbox" id="hintsInput"> <span id="hintsLabel"></span></label>
+<label><input type="checkbox" id="soundInput"> <span id="soundLabel"></span></label>
+<button class="act" id="savePrefs" value="save"></button>
+<button class="act ghost" id="closePrefs" value="cancel" formnovalidate></button>
+</form>
+</dialog>
+
+<script>
+const SUSPECTS=["Ines", "Omar", "Pavel", "Sara", "Thea", "Theo"],SOLUTION={"Theo": ["notebook", "green", "09:00"], "Thea": ["magnifier", "editing", "10:00"], "Sara": ["camera", "floor", "11:00"], "Omar": ["script", "archive", "12:00"], "Ines": ["cork", "prop", "13:00"], "Pavel": ["headphones", "roof", "14:00"]},ITEMS=["cork", "camera", "notebook", "headphones", "script", "magnifier"],ROOMS=["archive", "editing", "green", "prop", "roof", "floor"],TIMES=["09:00", "10:00", "11:00", "12:00", "13:00", "14:00"],WARM=[["suspect", "Sara"], ["room", "editing"]];
+const T={"en": {"teamH": "Meet the five buddies", "styleNote": "Shiny white-plastic figures, natural clothes, identity by props. Sofia and Leo are twins — they finish each other's lines.", "buddies": [["Milo", "slim, witty · red scarf"], ["Sofia", "brainiac twin · glasses, notebook"], ["Leo", "chubby twin · magnifying glass"], ["Nina", "cheerleader energy · headphones"], ["The fifth buddy", "rounded muscleman · silent strength"]], "skip": "Skip to the puzzle", "warmH": "Warm-ups", "warmRight": "Correct! The twins high-five.", "warmWrong": "Not quite — check the clues below.", "cluesH": "📌 The rebuilt cork board — 14 clues", "rule": "One suspect, one item, one place, one time each. Every clue is needed. Extra · 6×6.", "gridH": "The canonical puzzle", "gridHelp": "Assign an item, a place and a time to each suspect. Duplicates are flagged in red.", "thS": "Suspect", "thT": "Time", "choose": "— choose —", "check": "Check my grid", "hint": "Hint", "reset": "Reset", "reveal": "Reveal solution", "incomplete": "Fill every cell first — the team does not guess.", "dup": "A duplicate is flagged in red. Each value is used once.", "hintsOff": "Hints are off in your preferences. You can turn them on with the ⚙️ settings icon.", "revealConfirm": "Reveal the full solution into the grid? The finale follows when you check it.", "revealed": "Solution filled in — press “Check my grid” for the finale.", "finaleH": "🎉 Villain busted!", "diff": "Extra · 6×6", "prefsH": "Preferences", "langLegend": "Favourite language", "nameLabel": "Your name", "formLegend": "Story form", "longLabel": "Long form (story first)", "shortLabel": "Short form (skip to the puzzle)", "hintsLabel": "Show hints", "soundLabel": "Sound effects", "save": "Save preferences", "close": "Close", "title": "Misteryverse — Episode 12: Who Stole the Cork Board?", "storyH": "📺 TV breaking news: the studio is robbed", "thI": "Item", "thR": "Place", "story": "Season finale. The TV screen flashes: “Mystery studio robbed — the famous cork board is gone.” An empty wall where the board should be, and all eyes on the suspect twins Theo and Thea. Milo, quietly: “Then we rebuild it. From memory. Together.” Sofia: “Six suspects, twins included—” Leo: “—every clue type we know.” Nina: “And the viewer approves each step—” Milo: “—exactly one solution, partner.”", "warm1Q": "1. Who was on the Studio Floor at 11:00?", "warm2Q": "2. Which place was visited at 10:00?", "clues": ["The Camera was on the Studio Floor.", "The Script was in either the Studio Floor or the Archive.", "The person on the Studio Floor was not there at 12:00.", "Omar was there before Ines.", "The Magnifying Glass was there at 10:00.", "The person on the Studio Floor was there before the person in the Prop Room.", "Exactly one of Theo and Thea took the Notebook.", "Exactly one of Theo and Thea took the Magnifying Glass.", "The person in the Green Room was there at either 09:00 or 13:00.", "The person on the Roof Terrace was there at 14:00.", "Theo was there at 09:00.", "The Headphones were on the Roof Terrace.", "Ines was there before Pavel.", "Omar took either the Magnifying Glass or the Script."], "items": {"cork": "Cork Board", "camera": "Camera", "notebook": "Notebook", "headphones": "Headphones", "script": "Script", "magnifier": "Magnifying Glass"}, "rooms": {"archive": "Archive", "editing": "Editing Suite", "green": "Green Room", "prop": "Prop Room", "roof": "Roof Terrace", "floor": "Studio Floor"}, "hints": ["Pin the fixed points: Theo 09:00, Magnifying Glass 10:00, Roof Terrace 14:00 with the Headphones.", "The Camera was on the Studio Floor, not at 12:00, and the Studio Floor visit came before the Prop Room visit.", "Use the twin clues together: exactly one twin took the Notebook, exactly one took the Magnifying Glass — and Omar took either the Magnifying Glass or the Script.", "Chain Omar before Ines before Pavel, and test the Green Room at 09:00 or 13:00 against Theo's fixed 09:00."], "finale": "Ines is busted — in the Prop Room at 13:00 with the Cork Board. The board is carried back in triumph, every clue from the season pinned on it, and the five buddies take a bow. The twins bow together; Nina leads the applause; the fifth buddy hangs the board with one hand."}, "it": {"teamH": "Ecco i cinque amici", "styleNote": "Figure lucide in plastica bianca, abiti naturali, identità dagli oggetti. Sofia e Leo sono gemelli — finiscono le frasi l'uno dell'altra.", "buddies": [["Milo", "snello, spiritoso · sciarpa rossa"], ["Sofia", "gemella cervellona · occhiali, taccuino"], ["Leo", "gemello paffuto · lente d'ingrandimento"], ["Nina", "energia da cheerleader · cuffie"], ["Il quinto amico", "muscoloso arrotondato · forza silenziosa"]], "skip": "Salta al puzzle", "warmH": "Riscaldamento", "warmRight": "Corretto! I gemelli si danno il cinque.", "warmWrong": "Non proprio — controlla gli indizi qui sotto.", "cluesH": "📌 La bacheca ricostruita — 14 indizi", "rule": "Un sospetto, un oggetto, un luogo e un orario ciascuno. Ogni indizio è necessario. Extra · 6×6.", "gridH": "Il puzzle canonico", "gridHelp": "Assegna un oggetto, un luogo e un orario a ogni sospetto. I duplicati sono segnalati in rosso.", "thS": "Sospetto", "thT": "Orario", "choose": "— scegli —", "check": "Controlla la mia griglia", "hint": "Suggerimento", "reset": "Ricomincia", "reveal": "Rivela la soluzione", "incomplete": "Completa prima tutte le caselle — la squadra non tira a indovinare.", "dup": "Un duplicato è segnalato in rosso. Ogni valore si usa una volta.", "hintsOff": "I suggerimenti sono disattivati nelle tue preferenze. Puoi attivarli con l'icona ⚙️ delle impostazioni.", "revealConfirm": "Inserire la soluzione completa nella griglia? Il finale arriva quando la controlli.", "revealed": "Soluzione inserita — premi «Controlla la mia griglia» per il finale.", "finaleH": "🎉 Colpevole smascherato!", "diff": "Extra · 6×6", "prefsH": "Preferenze", "langLegend": "Lingua preferita", "nameLabel": "Il tuo nome", "formLegend": "Forma della storia", "longLabel": "Forma lunga (prima la storia)", "shortLabel": "Forma breve (salta al puzzle)", "hintsLabel": "Mostra suggerimenti", "soundLabel": "Effetti sonori", "save": "Salva preferenze", "close": "Chiudi", "title": "Misteryverse — Episodio 12: Chi ha rubato la bacheca?", "storyH": "📺 Ultim'ora in TV: lo studio è stato derubato", "thI": "Oggetto", "thR": "Luogo", "story": "Finale di stagione. Lo schermo TV lampeggia: «Studio dei misteri derubato — la famosa bacheca è sparita.» Una parete vuota dove dovrebbe stare la bacheca, e tutti gli occhi sui gemelli sospetti Theo e Thea. Milo, piano: «Allora la ricostruiamo. A memoria. Insieme.» Sofia: «Sei sospetti, gemelli inclusi—» Leo: «—ogni tipo di indizio che conosciamo.» Nina: «E lo spettatore approva ogni passo—» Milo: «—esattamente una soluzione, partner.»", "warm1Q": "1. Chi era sul Pavimento dello studio alle 11:00?", "warm2Q": "2. Quale luogo è stato visitato alle 10:00?", "clues": ["La Telecamera era sul Pavimento dello studio.", "Il Copione era o sul Pavimento dello studio o nell'Archivio.", "La persona sul Pavimento dello studio non era lì alle 12:00.", "Omar era lì prima di Ines.", "La Lente d'ingrandimento era lì alle 10:00.", "La persona sul Pavimento dello studio era lì prima della persona nella Stanza di scena.", "Esattamente uno tra Theo e Thea ha preso il Taccuino.", "Esattamente uno tra Theo e Thea ha preso la Lente d'ingrandimento.", "La persona nella Sala verde era lì o alle 09:00 o alle 13:00.", "La persona sulla Terrazza sul tetto era lì alle 14:00.", "Theo era lì alle 09:00.", "Le Cuffie erano sulla Terrazza sul tetto.", "Ines era lì prima di Pavel.", "Omar ha preso o la Lente d'ingrandimento o il Copione."], "items": {"cork": "Bacheca", "camera": "Telecamera", "notebook": "Taccuino", "headphones": "Cuffie", "script": "Copione", "magnifier": "Lente d'ingrandimento"}, "rooms": {"archive": "Archivio", "editing": "Sala di montaggio", "green": "Sala verde", "prop": "Stanza di scena", "roof": "Terrazza sul tetto", "floor": "Pavimento dello studio"}, "hints": ["Fissa i punti certi: Theo 09:00, Lente d'ingrandimento 10:00, Terrazza sul tetto 14:00 con le Cuffie.", "La Telecamera era sul Pavimento dello studio, non alle 12:00, e la visita al Pavimento dello studio è avvenuta prima di quella alla Stanza di scena.", "Usa insieme gli indizi sui gemelli: esattamente un gemello ha preso il Taccuino, esattamente uno la Lente d'ingrandimento — e Omar ha preso o la Lente d'ingrandimento o il Copione.", "Collega Omar prima di Ines prima di Pavel, e prova la Sala verde alle 09:00 o alle 13:00 contro le 09:00 fisse di Theo."], "finale": "Ines è smascherata — nella Stanza di scena alle 13:00 con la Bacheca. La bacheca viene riportata in trionfo, con ogni indizio della stagione appuntato sopra, e i cinque amici si inchinano. I gemelli si inchinano insieme; Nina guida l'applauso; il quinto amico appende la bacheca con una mano."}, "ro": {"teamH": "Cei cinci prieteni", "styleNote": "Figurine lucioase din plastic alb, haine naturale, identitate prin obiecte. Sofia și Leo sunt gemeni — își termină propozițiile unul altuia.", "buddies": [["Milo", "suplu, spiritual · eșarfă roșie"], ["Sofia", "geamăna tocilară · ochelari, caiet"], ["Leo", "geamănul dolofan · lupă"], ["Nina", "energie de majoretă · căști"], ["Al cincilea prieten", "musculos rotunjit · forță tăcută"]], "skip": "Sari la puzzle", "warmH": "Încălzire", "warmRight": "Corect! Gemenii bat palma.", "warmWrong": "Nu chiar — verifică indiciile de mai jos.", "cluesH": "📌 Panoul de plută reconstruit — 14 indicii", "rule": "Un suspect, un obiect, un loc și o oră fiecare. Fiecare indiciu este necesar. Extra · 6×6.", "gridH": "Puzzle-ul canonic", "gridHelp": "Atribuie un obiect, un loc și o oră fiecărui suspect. Duplicatele sunt marcate cu roșu.", "thS": "Suspect", "thT": "Oră", "choose": "— alege —", "check": "Verifică grila mea", "hint": "Indiciu", "reset": "Resetează", "reveal": "Dezvăluie soluția", "incomplete": "Completează mai întâi toate casetele — echipa nu ghicește.", "dup": "Un duplicat este marcat cu roșu. Fiecare valoare se folosește o dată.", "hintsOff": "Indiciile sunt oprite în preferințele tale. Le poți porni cu pictograma ⚙️ de setări.", "revealConfirm": "Completez grila cu soluția întreagă? Finalul vine când o verifici.", "revealed": "Soluția a fost completată — apasă „Verifică grila mea” pentru final.", "finaleH": "🎉 Răufăcător demascat!", "diff": "Extra · 6×6", "prefsH": "Preferințe", "langLegend": "Limba preferată", "nameLabel": "Numele tău", "formLegend": "Forma poveștii", "longLabel": "Formă lungă (povestea mai întâi)", "shortLabel": "Formă scurtă (sari la puzzle)", "hintsLabel": "Arată indicii", "soundLabel": "Efecte sonore", "save": "Salvează preferințele", "close": "Închide", "title": "Misteryverse — Episodul 12: Cine a furat panoul de plută?", "storyH": "📺 Știri de ultimă oră la TV: studioul a fost jefuit", "thI": "Obiect", "thR": "Loc", "story": "Finalul sezonului. Ecranul TV clipește: „Studioul misterelor jefuit — faimosul panou de plută a dispărut.” Un perete gol unde ar trebui să fie panoul, și toate privirile pe gemenii suspecți Theo și Thea. Milo, încet: „Atunci îl reconstruim. Din memorie. Împreună.” Sofia: „Șase suspecți, inclusiv gemenii—” Leo: „—fiecare tip de indiciu pe care îl știm.” Nina: „Și spectatorul aprobă fiecare pas—” Milo: „—exact o soluție, partenere.”", "warm1Q": "1. Cine era pe Platoul studioului la 11:00?", "warm2Q": "2. Ce loc a fost vizitat la 10:00?", "clues": ["Camera era pe Platoul studioului.", "Scenariul era fie pe Platoul studioului, fie în Arhivă.", "Persoana de pe Platoul studioului nu era acolo la 12:00.", "Omar era acolo înaintea lui Ines.", "Lupa era acolo la 10:00.", "Persoana de pe Platoul studioului era acolo înaintea persoanei din Camera de recuzită.", "Exact unul dintre Theo și Thea a luat Caietul.", "Exact unul dintre Theo și Thea a luat Lupa.", "Persoana din Camera verde era acolo fie la 09:00, fie la 13:00.", "Persoana de pe Terasa de pe acoperiș era acolo la 14:00.", "Theo era acolo la 09:00.", "Căștile erau pe Terasa de pe acoperiș.", "Ines era acolo înaintea lui Pavel.", "Omar a luat fie Lupa, fie Scenariul."], "items": {"cork": "Panou de plută", "camera": "Cameră", "notebook": "Caiet", "headphones": "Căști", "script": "Scenariu", "magnifier": "Lupă"}, "rooms": {"archive": "Arhivă", "editing": "Camera de montaj", "green": "Camera verde", "prop": "Camera de recuzită", "roof": "Terasa de pe acoperiș", "floor": "Platoul studioului"}, "hints": ["Fixează punctele sigure: Theo 09:00, Lupa 10:00, Terasa de pe acoperiș 14:00 cu Căștile.", "Camera era pe Platoul studioului, nu la 12:00, iar vizita pe Platoul studioului a fost înaintea vizitei în Camera de recuzită.", "Folosește împreună indiciile despre gemeni: exact un geamăn a luat Caietul, exact unul a luat Lupa — iar Omar a luat fie Lupa, fie Scenariul.", "Leagă Omar înaintea lui Ines înaintea lui Pavel și încearcă Camera verde la 09:00 sau 13:00 față de ora fixă 09:00 a lui Theo."], "finale": "Ines e demascată — în Camera de recuzită la 13:00 cu Panoul de plută. Panoul e adus înapoi în triumf, cu fiecare indiciu al sezonului prins pe el, iar cei cinci prieteni se înclină. Gemenii se înclină împreună; Nina conduce aplauzele; al cincilea prieten atârnă panoul cu o singură mână."}};
+T.en.greet=n=>n?`Welcome, ${n}! The team is waiting for your approval.`:"Welcome! The team is waiting for your approval.";
+T.it.greet=n=>n?`Benvenuto, ${n}! La squadra aspetta la tua approvazione.`:"Benvenuto! La squadra aspetta la tua approvazione.";
+T.ro.greet=n=>n?`Bine ai venit, ${n}! Echipa așteaptă aprobarea ta.`:"Bine ai venit! Echipa așteaptă aprobarea ta.";
+T.en.count=(a,b)=>`${a} of ${b} cells are right. Keep going!`;
+T.it.count=(a,b)=>`${a} caselle su ${b} sono giuste. Continua così!`;
+T.ro.count=(a,b)=>`${a} din ${b} casete sunt corecte. Continuă!`;
+let prefs=JSON.parse(localStorage.getItem("misteryverse-prefs")||"null");
+let firstVisit=!prefs;
+if(!prefs)prefs={lang:(navigator.language||"en").slice(0,2),name:"",form:"long",hints:true,sound:false};
+if(!T[prefs.lang])prefs.lang="en";
+let hintIdx=0,solved=false;
+const $=id=>document.getElementById(id);
+function beep(){if(!prefs.sound)return;try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.frequency.value=660;o.connect(c.destination);o.start();o.stop(c.currentTime+.15)}catch(e){}}
+function options(vals,labels,cur){return `<option value="">${T[prefs.lang].choose}</option>`+vals.map(v=>`<option value="${v}"${v===cur?" selected":""}>${labels?labels[v]:v}</option>`).join("")}
+function currentGrid(){const g={};document.querySelectorAll("select[data-s]").forEach(s=>{g[s.dataset.s]=g[s.dataset.s]||[];g[s.dataset.s][+s.dataset.i]=s.value});return g}
+function warmButtons(w,t){const vals=w[0]==="suspect"?SUSPECTS:ROOMS;return vals.map(v=>`<button class="act ghost warm" data-a="${v===w[1]}">${w[0]==="suspect"?v:t.rooms[v]}</button>`).join("")}
+function render(keep){
+ const t=T[prefs.lang],old=keep?currentGrid():{};
+ document.documentElement.lang=prefs.lang;document.title=t.title;$("title").textContent=t.title;$("greet").textContent=t.greet(prefs.name);$("diff").textContent=t.diff;
+ $("teamH").textContent=t.teamH;$("styleNote").textContent=t.styleNote;
+ $("team").innerHTML=t.buddies.map(b=>`<div class="buddy"><div class="figure"></div><b>${b[0]}</b><span>${b[1]}</span></div>`).join("");
+ $("storyH").textContent=t.storyH;$("story").textContent=t.story;$("skipBtn").textContent=t.skip;
+ $("storyCard").style.display=prefs.form==="short"?"none":"";
+ $("warmH").textContent=t.warmH;$("warm1Q").textContent=t.warm1Q;$("warm2Q").textContent=t.warm2Q;
+ $("warm1").innerHTML=warmButtons(WARM[0],t);$("warm2").innerHTML=warmButtons(WARM[1],t);
+ document.querySelectorAll(".warm").forEach(b=>b.onclick=()=>{$("warmMsg").textContent=b.dataset.a==="true"?t.warmRight:t.warmWrong;if(b.dataset.a==="true")beep()});
+ $("cluesH").textContent=t.cluesH;$("rule").textContent=t.rule;$("clues").innerHTML=t.clues.map(c=>`<li>${c}</li>`).join("");
+ $("gridH").textContent=t.gridH;$("gridHelp").textContent=t.gridHelp;$("thS").textContent=t.thS;$("thI").textContent=t.thI;$("thR").textContent=t.thR;$("thT").textContent=t.thT;
+ $("grid").innerHTML=SUSPECTS.map(s=>{const o=old[s]||["","",""];return `<tr><td>${s}</td><td><select data-s="${s}" data-i="0">${options(ITEMS,t.items,o[0])}</select></td><td><select data-s="${s}" data-i="1">${options(ROOMS,t.rooms,o[1])}</select></td><td><select data-s="${s}" data-i="2">${options(TIMES,null,o[2])}</select></td></tr>`}).join("");
+ document.querySelectorAll("select[data-s]").forEach(s=>s.onchange=flagDups);flagDups();
+ $("checkBtn").textContent=t.check;$("hintBtn").textContent=t.hint;$("resetBtn").textContent=t.reset;$("revealBtn").textContent=t.reveal;
+ $("finaleH").textContent=t.finaleH;$("finaleText").textContent=t.finale;
+ $("solution").innerHTML="<table>"+SUSPECTS.map(s=>`<tr><td>${s}</td><td>${t.items[SOLUTION[s][0]]}</td><td>${t.rooms[SOLUTION[s][1]]}</td><td>${SOLUTION[s][2]}</td></tr>`).join("")+"</table>";
+ $("prefsH").textContent=t.prefsH;$("langLegend").textContent=t.langLegend;$("nameLabel").textContent=t.nameLabel;$("formLegend").textContent=t.formLegend;
+ $("longLabel").textContent=t.longLabel;$("shortLabel").textContent=t.shortLabel;$("hintsLabel").textContent=t.hintsLabel;$("soundLabel").textContent=t.soundLabel;
+ $("savePrefs").textContent=t.save;$("closePrefs").textContent=t.close;
+ document.querySelectorAll('input[name=lang]').forEach(r=>r.checked=r.value===prefs.lang);
+ document.querySelectorAll('input[name=form]').forEach(r=>r.checked=r.value===prefs.form);
+ $("nameInput").value=prefs.name;$("hintsInput").checked=prefs.hints;$("soundInput").checked=prefs.sound;
+}
+function flagDups(){let dup=false;for(let i=0;i<3;i++){const seen={};document.querySelectorAll(`select[data-i="${i}"]`).forEach(s=>{s.classList.remove("dup");if(s.value){if(seen[s.value]){s.classList.add("dup");seen[s.value].classList.add("dup");dup=true}else seen[s.value]=s}})}return dup}
+$("skipBtn").onclick=()=>$("puzzle").scrollIntoView({behavior:"smooth"});
+$("checkBtn").onclick=()=>{const t=T[prefs.lang],g=currentGrid();const vals=SUSPECTS.flatMap(s=>g[s]);
+ if(vals.some(v=>!v)){$("msg").textContent=t.incomplete;return}
+ if(flagDups()){$("msg").textContent=t.dup;return}
+ let right=0;SUSPECTS.forEach(s=>SOLUTION[s].forEach((v,i)=>{if(g[s][i]===v)right++}));
+ if(right===18){solved=true;$("finale").classList.add("show");$("msg").textContent=t.count(18,18);beep();$("finale").scrollIntoView({behavior:"smooth"})}
+ else{$("msg").textContent=t.count(right,18);$("finale").classList.remove("show")}};
+$("hintBtn").onclick=()=>{const t=T[prefs.lang];$("hint").textContent=prefs.hints?t.hints[Math.min(hintIdx++,t.hints.length-1)]:t.hintsOff};
+$("resetBtn").onclick=()=>{hintIdx=0;solved=false;$("msg").textContent="";$("hint").textContent="";$("warmMsg").textContent="";$("finale").classList.remove("show");render(false)};
+$("revealBtn").onclick=()=>{if(confirm(T[prefs.lang].revealConfirm)){document.querySelectorAll("select[data-s]").forEach(s=>{s.value=SOLUTION[s.dataset.s][+s.dataset.i]});flagDups();$("finale").classList.remove("show");$("msg").textContent=T[prefs.lang].revealed}};
+$("settingsBtn").onclick=()=>{render(true);$("prefs").showModal()};
+$("nameInput").addEventListener("input",e=>{prefs.name=e.target.value.trim();$("greet").textContent=T[prefs.lang].greet(prefs.name)});
+$("prefsForm").addEventListener("submit",e=>{if(e.submitter&&e.submitter.value==="save"){
+ prefs.lang=document.querySelector('input[name=lang]:checked').value;
+ prefs.name=$("nameInput").value.trim();
+ prefs.form=document.querySelector('input[name=form]:checked').value;
+ prefs.hints=$("hintsInput").checked;prefs.sound=$("soundInput").checked;
+ localStorage.setItem("misteryverse-prefs",JSON.stringify(prefs));render(true);beep()}});
+document.querySelectorAll('input[name=lang]').forEach(r=>r.onchange=()=>{prefs.lang=r.value;const wasOpen=$("prefs").open;render(true);if(wasOpen&&!$("prefs").open)$("prefs").showModal()});
+render(false);
+if(firstVisit)$("prefs").showModal();
+</script>
+</body>
+</html>
